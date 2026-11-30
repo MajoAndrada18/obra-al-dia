@@ -9,7 +9,7 @@ const pool = mysql.createPool({
   port: Number(process.env.DB_PORT) || 3306,
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'turnero',
+  database: process.env.DB_NAME || 'agendame',
   dateStrings: true, // devuelve fechas como '2026-12-01' y no como objetos Date (evita líos de zona horaria)
   connectionLimit: 10,
   // MySQL 8 pide esto para conectarse sin TLS. Solo es seguro en tu propia compu,

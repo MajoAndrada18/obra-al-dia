@@ -1,5 +1,5 @@
 {
-  "name": "turnero",
+  "name": "agendame",
   "version": "1.0.0",
   "description": "Sistema de turnos online para negocios: reservas, horarios disponibles y panel de administración.",
   "main": "src/app.js",

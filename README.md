@@ -1,4 +1,4 @@
-# Turnero
+# Agendame
 
 Sistema de turnos online para negocios (peluquerías, consultorios, estudios). El cliente elige servicio, día y horario; el negocio ve y administra los turnos desde un panel.
 

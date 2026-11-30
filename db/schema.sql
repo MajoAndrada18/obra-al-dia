@@ -1,11 +1,11 @@
 -- ===================================================
--- Turnero: estructura de la base de datos
+-- Agendame: estructura de la base de datos
 -- Ejecutalo completo en MySQL Workbench (rayito ⚡)
 -- ===================================================
 
-DROP DATABASE IF EXISTS turnero;
-CREATE DATABASE turnero CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
-USE turnero;
+DROP DATABASE IF EXISTS agendame;
+CREATE DATABASE agendame CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
+USE agendame;
 
 -- Lo que ofrece el negocio (corte, color, etc.)
 CREATE TABLE servicios (
