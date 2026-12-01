@@ -1,23 +1,22 @@
 -- ===================================================
--- Datos de prueba: una peluquería de ejemplo
+-- Datos de prueba (clientes y trabajos inventados)
 -- Ejecutalo después de schema.sql
 -- ===================================================
 USE obra_al_dia;
 
-INSERT INTO servicios (nombre, duracion_min, precio) VALUES
-  ('Corte de pelo',        30, 12000),
-  ('Corte y peinado',      60, 20000),
-  ('Color',                90, 35000),
-  ('Alisado',             120, 50000);
+INSERT INTO clientes (nombre, telefono, direccion, notas) VALUES
+  ('Marta Gómez',       '3815550101', 'Las Heras 1250, San Miguel de Tucumán', 'Tiene perro, avisar antes de llegar'),
+  ('Kiosco El Sol',     '3815550102', 'Av. Aconquija 800, Yerba Buena',        NULL),
+  ('Roberto Díaz',      '3815550103', 'Barrio Policial, casa 14',              'Prefiere que lo llamen, no usa WhatsApp');
 
--- Martes a viernes: 9 a 13 y 16 a 20. Sábado: 9 a 14.
-INSERT INTO horarios (dia_semana, hora_inicio, hora_fin) VALUES
-  (2, '09:00', '13:00'), (2, '16:00', '20:00'),
-  (3, '09:00', '13:00'), (3, '16:00', '20:00'),
-  (4, '09:00', '13:00'), (4, '16:00', '20:00'),
-  (5, '09:00', '13:00'), (5, '16:00', '20:00'),
-  (6, '09:00', '14:00');
+INSERT INTO trabajos (cliente_id, titulo, descripcion, direccion, estado) VALUES
+  (1, 'Instalación eléctrica cocina', 'Agregar 4 tomas y cambiar el tablero', NULL, 'en_curso'),
+  (2, 'Revisión de tablero',          'Salta la térmica cuando prenden la heladera', NULL, 'pendiente'),
+  (3, 'Cableado de quincho',          'Iluminación y tomas para el quincho nuevo', 'Barrio Policial, casa 14 (fondo)', 'pendiente');
 
-INSERT INTO bloqueos (fecha, motivo) VALUES
-  ('2026-12-08', 'Feriado: Inmaculada Concepción'),
-  ('2026-12-25', 'Navidad');
+-- Turnos para la primera semana de diciembre de 2026
+INSERT INTO turnos (trabajo_id, fecha, hora_inicio, duracion_min, estado, notas) VALUES
+  (1, '2026-12-02', '08:00', 480, 'programado', 'Llevar cable de 2,5 mm'),
+  (1, '2026-12-03', '08:00', 240, 'programado', NULL),
+  (2, '2026-12-03', '14:00', 120, 'programado', NULL),
+  (3, '2026-12-04', '09:00', 720, 'programado', 'Día completo');
