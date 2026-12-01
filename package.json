@@ -1,7 +1,7 @@
 {
-  "name": "agendame",
+  "name": "obra-al-dia",
   "version": "1.0.0",
-  "description": "Sistema de turnos online para negocios: reservas, horarios disponibles y panel de administración.",
+  "description": "Sistema de gestión para electricistas: agenda de turnos, trabajos por cliente, presupuestos y pagos.",
   "main": "src/app.js",
   "scripts": {
     "start": "node src/app.js",

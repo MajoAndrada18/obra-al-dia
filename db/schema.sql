@@ -1,11 +1,11 @@
 -- ===================================================
--- Agendame: estructura de la base de datos
+-- Obra al día: estructura de la base de datos
 -- Ejecutalo completo en MySQL Workbench (rayito ⚡)
 -- ===================================================
 
-DROP DATABASE IF EXISTS agendame;
-CREATE DATABASE agendame CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
-USE agendame;
+DROP DATABASE IF EXISTS obra_al_dia;
+CREATE DATABASE obra_al_dia CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
+USE obra_al_dia;
 
 -- Lo que ofrece el negocio (corte, color, etc.)
 CREATE TABLE servicios (

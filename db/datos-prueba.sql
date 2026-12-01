@@ -2,7 +2,7 @@
 -- Datos de prueba: una peluquería de ejemplo
 -- Ejecutalo después de schema.sql
 -- ===================================================
-USE agendame;
+USE obra_al_dia;
 
 INSERT INTO servicios (nombre, duracion_min, precio) VALUES
   ('Corte de pelo',        30, 12000),
