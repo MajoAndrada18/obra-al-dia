@@ -1,0 +1,138 @@
+// Obra al día: funciones que usan todas las pantallas
+
+const ZONA = 'America/Argentina/Tucuman';
+
+const $ = (selector) => document.querySelector(selector);
+
+// ---------- Fechas ----------
+// Las fechas se manejan como texto 'AAAA-MM-DD', igual que en la API.
+// Para calcular, se usa el mediodía UTC y así la zona horaria no corre el día.
+
+function hoy() {
+  return new Date().toLocaleDateString('sv-SE', { timeZone: ZONA });
+}
+
+function aFecha(texto) {
+  return new Date(`${texto}T12:00:00Z`);
+}
+
+function sumarDias(texto, dias) {
+  const d = aFecha(texto);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+const diaSemana = (texto) => aFecha(texto).getUTCDay(); // domingo = 0
+const primeroDelMes = (texto) => `${texto.slice(0, 7)}-01`;
+
+function sumarMeses(primero, meses) {
+  const d = aFecha(primero);
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + meses);
+  return d.toISOString().slice(0, 10);
+}
+
+function ultimoDelMes(primero) {
+  return sumarDias(sumarMeses(primero, 1), -1);
+}
+
+function formatoFecha(texto, opciones) {
+  return aFecha(texto).toLocaleDateString('es-AR', { timeZone: 'UTC', ...opciones });
+}
+
+// "miércoles 2/12" (largo) o "mié 2/12" (corto), igual en cualquier navegador
+function diaYFecha(texto, largo = false) {
+  const d = aFecha(texto);
+  const dia = formatoFecha(texto, { weekday: largo ? 'long' : 'short' }).replace('.', '');
+  return `${dia} ${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+}
+
+// "2/12/2026"
+function fechaCorta(texto) {
+  const d = aFecha(texto);
+  return `${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
+}
+
+function formatoDuracion(minutos) {
+  const h = Math.floor(minutos / 60);
+  const m = minutos % 60;
+  if (!h) return `${m} min`;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+
+const hhmm = (hora) => hora.slice(0, 5);
+
+// ---------- Utilidades ----------
+
+// Evita que un texto cargado por el usuario se interprete como HTML
+function esc(texto) {
+  return String(texto ?? '').replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+async function api(ruta, { method = 'GET', body } = {}) {
+  const respuesta = await fetch(`/api${ruta}`, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  // Sesión vencida o cerrada en otro lado: volver al login
+  if (respuesta.status === 401) {
+    location.replace('/login.html');
+    throw new Error('Tenés que ingresar de nuevo');
+  }
+  const datos = await respuesta.json().catch(() => ({}));
+  if (!respuesta.ok) throw new Error(datos.error || `Error ${respuesta.status}`);
+  return datos;
+}
+
+let temporizadorAviso;
+function avisar(texto, esError = false) {
+  const aviso = $('#aviso');
+  aviso.textContent = texto;
+  aviso.classList.toggle('error-aviso', esError);
+  aviso.hidden = false;
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso = setTimeout(() => { aviso.hidden = true; }, esError ? 6000 : 3000);
+}
+
+const ESTADOS_TRABAJO = {
+  pendiente: 'Pendiente',
+  en_curso: 'En curso',
+  terminado: 'Terminado',
+  cancelado: 'Cancelado',
+};
+
+// ---------- WhatsApp, teléfono y mapa ----------
+
+// Arma el número para WhatsApp de un teléfono argentino.
+// wa.me pide el número completo: 54 + 9 + característica + número, sin el 0 ni el 15.
+// Ej: 381 555-0101 → 5493815550101. Si el número se cargó con el 15 (381 15 555-0101),
+// conviene corregirlo en el cliente: no hay forma segura de quitarlo automáticamente.
+function numeroWhatsApp(telefono) {
+  let n = String(telefono || '').replace(/\D/g, '');
+  if (!n) return null;
+  if (n.startsWith('54')) n = n.slice(2);
+  if (n.startsWith('9')) n = n.slice(1);
+  if (n.startsWith('0')) n = n.slice(1);
+  return `549${n}`;
+}
+
+// Link para abrir un chat de WhatsApp, con un mensaje ya escrito si se pasa texto
+function linkWhatsApp(telefono, texto = '') {
+  const numero = numeroWhatsApp(telefono);
+  if (!numero) return null;
+  return `https://wa.me/${numero}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;
+}
+
+function linkMapa(direccion) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`;
+}
+
+// ---------- Barra superior ----------
+
+$('#btn-salir')?.addEventListener('click', async () => {
+  await fetch('/api/auth/salir', { method: 'POST' }).catch(() => {});
+  location.replace('/login.html');
+});

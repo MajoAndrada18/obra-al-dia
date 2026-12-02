@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cliente · Obra al día</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Obra al día</h1>
+    <nav class="menu">
+      <a href="/">Agenda</a>
+      <a href="clientes.html" aria-current="page">Clientes</a>
+    </nav>
+    <div class="barra-derecha">
+      <button id="btn-salir" class="btn-salir" title="Cerrar sesión">Salir</button>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <a class="volver" href="clientes.html">‹ Todos los clientes</a>
+
+    <!-- Datos del cliente -->
+    <section id="ficha" class="ficha" aria-live="polite">
+      <p class="vacio">Cargando…</p>
+    </section>
+
+    <!-- Historial de trabajos -->
+    <section>
+      <div class="lista-cabecera">
+        <h2>Trabajos</h2>
+        <button id="btn-nuevo-trabajo" class="btn btn-principal">+ Trabajo</button>
+      </div>
+      <div id="lista-trabajos"></div>
+    </section>
+  </main>
+
+  <div id="aviso" class="aviso" hidden></div>
+
+  <!-- Formulario para editar el cliente -->
+  <dialog id="dlg-cliente">
+    <form id="form-cliente" class="form-dialogo" method="dialog">
+      <h2>Editar cliente</h2>
+      <label>Nombre <input id="c-nombre" required maxlength="100"></label>
+      <label>Teléfono <input id="c-telefono" type="tel" maxlength="30" placeholder="3815550101 (sin el 0 ni el 15)"></label>
+      <label>Dirección <input id="c-direccion" maxlength="150"></label>
+      <label>Notas <textarea id="c-notas" rows="3" maxlength="2000"></textarea></label>
+      <p id="c-error" class="error" hidden></p>
+      <div class="botones">
+        <button type="button" class="btn" data-cerrar>Cancelar</button>
+        <button type="submit" class="btn btn-principal">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Formulario para crear o editar un trabajo -->
+  <dialog id="dlg-trabajo">
+    <form id="form-trabajo" class="form-dialogo" method="dialog">
+      <h2 id="t-titulo-form">Nuevo trabajo</h2>
+      <label>Qué hay que hacer <input id="t-titulo" required maxlength="120" placeholder="Ej: Revisión de tablero"></label>
+      <label>Descripción <textarea id="t-descripcion" rows="3" maxlength="2000" placeholder="Detalles del pedido"></textarea></label>
+      <label>Dirección del trabajo <input id="t-direccion" maxlength="150" placeholder="Solo si no es la del cliente"></label>
+      <label>Estado
+        <select id="t-estado">
+          <option value="pendiente">Pendiente</option>
+          <option value="en_curso">En curso</option>
+          <option value="terminado">Terminado</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+      </label>
+      <p id="t-error" class="error" hidden></p>
+      <div class="botones">
+        <button type="button" class="btn" data-cerrar>Cancelar</button>
+        <button type="submit" class="btn btn-principal">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="comun.js"></script>
+  <script src="cliente.js"></script>
+</body>
+</html>

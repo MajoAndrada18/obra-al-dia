@@ -255,7 +255,7 @@ button, input, select, textarea { font: inherit; }
   border-left: 5px solid var(--principal);
   border-radius: var(--radio);
   margin-bottom: 10px;
-  scroll-margin-top: 70px; /* que la barra de arriba no la tape al bajar hasta ella */
+  scroll-margin-top: 120px; /* que la barra de arriba (con el menú) no la tape al bajar hasta ella */
 }
 .turno.estado-realizado { border-left-color: var(--ok); }
 .turno.estado-cancelado { border-left-color: var(--borde); opacity: .65; }
@@ -393,6 +393,133 @@ legend { font-size: .85rem; color: var(--suave); padding: 0 4px; }
 .login-sub { margin: 2px 0 20px; color: var(--suave); }
 #form-login { display: grid; gap: 14px; }
 #form-login .btn { justify-content: center; width: 100%; font-weight: 600; }
+
+/* ---------- Menú (Agenda / Clientes) ---------- */
+
+.barra { flex-wrap: wrap; gap: 8px 14px; }
+.menu { display: flex; gap: 4px; }
+.menu a {
+  color: #fff;
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: var(--radio);
+  opacity: .85;
+}
+.menu a:hover { opacity: 1; background: rgba(255, 255, 255, .12); }
+.menu a[aria-current="page"] { opacity: 1; background: rgba(255, 255, 255, .2); font-weight: 600; }
+
+/* En el celular: el nombre y los botones arriba, el menú abajo ocupando todo el ancho */
+@media (max-width: 599px) {
+  .menu { order: 3; width: 100%; }
+  .menu a { flex: 1; text-align: center; }
+}
+@media (min-width: 600px) {
+  .barra h1 { margin-right: auto; }
+  .menu { margin-right: auto; }
+}
+
+/* ---------- Clientes ---------- */
+
+.buscador input { font-size: 1.05rem; padding: 12px 14px; }
+.cantidad { margin: -4px 0 0; color: var(--suave); font-size: .9rem; }
+
+.fila-cliente {
+  display: grid;
+  gap: 2px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  color: var(--texto);
+  text-decoration: none;
+}
+.fila-cliente:hover { border-color: var(--principal); }
+.fila-nombre { font-weight: 700; font-size: 1.05rem; }
+.fila-dato { color: var(--suave); font-size: .95rem; }
+.fila-actividad { color: var(--principal); font-size: .9rem; margin-top: 2px; }
+
+/* ---------- Ficha del cliente ---------- */
+
+.volver { color: var(--principal); text-decoration: none; font-weight: 600; }
+.volver:hover { text-decoration: underline; }
+
+.ficha {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-top: 5px solid var(--principal);
+  border-radius: var(--radio);
+}
+.ficha .vacio { border: 0; }
+.ficha-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 14px 0;
+}
+.ficha-cabecera h2 { margin: 0; font-size: 1.35rem; }
+.ficha-datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 14px;
+}
+.ficha-datos dt { color: var(--suave); }
+.ficha-datos dd { margin: 0; }
+.ficha-datos a, .turno-detalle a, .lista-turnos-trabajo a { color: var(--principal); }
+.acciones-ficha { padding-top: 0; }
+.suave { color: var(--suave); }
+
+.trabajo {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-left: 5px solid var(--principal);
+  border-radius: var(--radio);
+  margin-bottom: 10px;
+}
+.trabajo.estado-terminado { border-left-color: var(--ok); }
+.trabajo.estado-cancelado { border-left-color: var(--borde); opacity: .7; }
+.trabajo.estado-pendiente { border-left-color: #c58a00; }
+.trabajo summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 44px 14px 14px;
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+.trabajo summary::-webkit-details-marker { display: none; }
+.trabajo summary::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--texto);
+  border-bottom: 2px solid var(--texto);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform .2s;
+}
+.trabajo[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+.trabajo-titulo { font-weight: 700; font-size: 1.05rem; }
+.trabajo-cuerpo { border-top: 1px solid var(--borde); }
+.trabajo-cuerpo .turno-detalle { border-top: 0; }
+.subtitulo { margin: 14px 14px 6px; font-size: .95rem; color: var(--suave); font-weight: 600; }
+.turnos-trabajo { padding: 0 14px; }
+.turnos-trabajo p { margin: 0; }
+.lista-turnos-trabajo { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.lista-turnos-trabajo .estado-cancelado { text-decoration: line-through; color: var(--suave); }
+
+.etiqueta.en_curso { color: var(--principal); border-color: var(--principal); }
+.etiqueta.terminado { color: var(--ok); border-color: var(--ok); }
+.etiqueta.pendiente { color: #8a6100; border-color: #c58a00; }
+
+/* Formularios en ventanas (cliente y trabajo) */
+.form-dialogo { padding: 18px; display: grid; gap: 12px; }
+.form-dialogo h2 { margin: 0; font-size: 1.15rem; }
 
 /* ---------- Aviso flotante ---------- */
 

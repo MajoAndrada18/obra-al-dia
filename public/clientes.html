@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clientes · Obra al día</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Obra al día</h1>
+    <nav class="menu">
+      <a href="/">Agenda</a>
+      <a href="clientes.html" aria-current="page">Clientes</a>
+    </nav>
+    <div class="barra-derecha">
+      <button id="btn-nuevo" class="btn btn-principal">+ Cliente</button>
+      <button id="btn-salir" class="btn-salir" title="Cerrar sesión">Salir</button>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <div class="buscador">
+      <input id="buscar" type="search" placeholder="Buscar por nombre, teléfono o dirección" aria-label="Buscar cliente" autocomplete="off">
+    </div>
+    <p id="cantidad" class="cantidad"></p>
+    <div id="lista-clientes" aria-live="polite"></div>
+  </main>
+
+  <div id="aviso" class="aviso" hidden></div>
+
+  <!-- Formulario de cliente nuevo -->
+  <dialog id="dlg-cliente">
+    <form id="form-cliente" class="form-dialogo" method="dialog">
+      <h2>Nuevo cliente</h2>
+      <label>Nombre <input id="f-nombre" required maxlength="100"></label>
+      <label>Teléfono <input id="f-telefono" type="tel" maxlength="30" placeholder="3815550101 (sin el 0 ni el 15)"></label>
+      <label>Dirección <input id="f-direccion" maxlength="150"></label>
+      <label>Notas <textarea id="f-notas" rows="2" maxlength="2000" placeholder="Ej: tiene perro, avisar antes de llegar"></textarea></label>
+      <p id="f-error" class="error" hidden></p>
+      <div class="botones">
+        <button type="button" id="btn-cerrar" class="btn">Cancelar</button>
+        <button type="submit" id="btn-guardar" class="btn btn-principal">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="comun.js"></script>
+  <script src="clientes.js"></script>
+</body>
+</html>

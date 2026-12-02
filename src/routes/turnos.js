@@ -1,6 +1,7 @@
 const express = require('express');
 const pool = require('../db');
 const v = require('../validar');
+const { hoy } = require('../fechas');
 
 const router = express.Router();
 const ESTADOS = ['programado', 'realizado', 'cancelado'];
@@ -60,8 +61,7 @@ async function existeTrabajo(id) {
 // GET /api/turnos?desde=2026-12-01&hasta=2026-12-07 → la agenda de esos días
 // Sin fechas, devuelve los turnos de hoy.
 router.get('/', async (req, res) => {
-  const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Tucuman' });
-  const desde = v.fecha(req.query.desde, 'desde') || hoy;
+  const desde = v.fecha(req.query.desde, 'desde') || hoy();
   const hasta = v.fecha(req.query.hasta, 'hasta') || desde;
   if (hasta < desde) return res.status(400).json({ error: '"hasta" no puede ser anterior a "desde"' });
 

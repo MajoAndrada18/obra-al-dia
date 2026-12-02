@@ -12,6 +12,8 @@ Ver el [relevamiento con el usuario](docs/relevamiento.md): situación actual, n
 - [x] Relevamiento con el usuario
 - [x] Etapa 1: agenda de turnos (login, clientes, trabajos, turnos, confirmación por WhatsApp). Las vistas de día y semana se reemplazaron por un calendario del mes, a pedido del usuario
 - [ ] Etapa 2: historial de clientes y detalle de trabajos (materiales, horas, fotos)
+  - [x] Pantalla de clientes con buscador y ficha con el historial de trabajos
+  - [ ] Materiales, horas y fotos de cada trabajo
 - [ ] Etapa 3: presupuestos en PDF
 - [ ] Etapa 4: pagos, señas y saldos
 
@@ -33,7 +35,7 @@ Todas las rutas, salvo `/api/salud` y las de `/api/auth`, piden haber ingresado 
 | POST | `/api/auth/ingresar` | Ingresa con `{ usuario, password }` y deja la sesión en una cookie (30 días) |
 | POST | `/api/auth/salir` | Cierra la sesión |
 | GET | `/api/auth/yo` | El usuario que ingresó |
-| GET | `/api/clientes?buscar=` | Lista clientes, con búsqueda por nombre o teléfono |
+| GET | `/api/clientes?buscar=` | Lista clientes con su cantidad de trabajos, último y próximo turno. Busca por nombre, teléfono o dirección |
 | GET | `/api/clientes/:id` | Un cliente con su historial de trabajos |
 | POST / PUT | `/api/clientes` · `/api/clientes/:id` | Crea o modifica un cliente |
 | GET | `/api/trabajos?estado=&cliente_id=` | Lista trabajos, con filtros |

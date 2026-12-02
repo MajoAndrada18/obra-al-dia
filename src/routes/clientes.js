@@ -1,6 +1,7 @@
 const express = require('express');
 const pool = require('../db');
 const v = require('../validar');
+const { hoy } = require('../fechas');
 
 const router = express.Router();
 
@@ -13,15 +14,28 @@ function leerCliente(body) {
   };
 }
 
-// GET /api/clientes?buscar=marta → lista (con búsqueda por nombre o teléfono)
+// Columnas calculadas a partir de los turnos (los cancelados no cuentan):
+// el último turno antes de hoy y el próximo turno programado desde hoy (incluido).
+const ULTIMO_Y_PROXIMO = `
+  MAX(CASE WHEN tu.estado <> 'cancelado' AND tu.fecha < ? THEN tu.fecha END) AS ultimo_turno,
+  MIN(CASE WHEN tu.estado = 'programado' AND tu.fecha >= ? THEN tu.fecha END) AS proximo_turno`;
+
+// GET /api/clientes?buscar=marta → lista, con búsqueda por nombre, teléfono o dirección
 router.get('/', async (req, res) => {
   const buscar = v.texto(req.query.buscar, 'buscar', { max: 100 });
-  const [clientes] = buscar
-    ? await pool.query(
-        'SELECT * FROM clientes WHERE nombre LIKE ? OR telefono LIKE ? ORDER BY nombre',
-        [`%${buscar}%`, `%${buscar}%`]
-      )
-    : await pool.query('SELECT * FROM clientes ORDER BY nombre');
+  const filtro = buscar ? 'WHERE c.nombre LIKE ? OR c.telefono LIKE ? OR c.direccion LIKE ?' : '';
+  const patron = `%${buscar}%`;
+
+  const [clientes] = await pool.query(
+    `SELECT c.*, COUNT(DISTINCT t.id) AS cantidad_trabajos, ${ULTIMO_Y_PROXIMO}
+       FROM clientes c
+       LEFT JOIN trabajos t ON t.cliente_id = c.id
+       LEFT JOIN turnos tu ON tu.trabajo_id = t.id
+       ${filtro}
+      GROUP BY c.id
+      ORDER BY c.nombre`,
+    [hoy(), hoy(), ...(buscar ? [patron, patron, patron] : [])]
+  );
   res.json(clientes);
 });
 
@@ -32,13 +46,13 @@ router.get('/:id', async (req, res) => {
   if (!cliente) return res.status(404).json({ error: 'Cliente no encontrado' });
 
   const [trabajos] = await pool.query(
-    `SELECT t.*, COUNT(tu.id) AS cantidad_turnos, MAX(tu.fecha) AS ultimo_turno
+    `SELECT t.*, COUNT(CASE WHEN tu.estado <> 'cancelado' THEN tu.id END) AS cantidad_turnos, ${ULTIMO_Y_PROXIMO}
        FROM trabajos t
-       LEFT JOIN turnos tu ON tu.trabajo_id = t.id AND tu.estado <> 'cancelado'
+       LEFT JOIN turnos tu ON tu.trabajo_id = t.id
       WHERE t.cliente_id = ?
       GROUP BY t.id
-      ORDER BY t.creado_en DESC`,
-    [id]
+      ORDER BY t.creado_en DESC, t.id DESC`,
+    [hoy(), hoy(), id]
   );
   res.json({ ...cliente, trabajos });
 });

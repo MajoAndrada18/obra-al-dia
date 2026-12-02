@@ -11,14 +11,13 @@ const turnosRouter = require('./routes/turnos');
 const app = express();
 app.use(express.json());
 
-// La agenda solo se muestra con sesión; si no, se manda al login.
+// Las páginas solo se muestran con sesión; si no, se manda al login.
 // Y si ya ingresó, el login lo lleva directo a la agenda.
-app.get(['/', '/index.html'], async (req, res, next) => {
-  if (await auth.buscarSesion(auth.leerToken(req))) return next();
-  res.redirect('/login.html');
-});
-app.get('/login.html', async (req, res, next) => {
-  if (await auth.buscarSesion(auth.leerToken(req))) return res.redirect('/');
+// La expresión toma "/" y cualquier página .html (ej: /clientes.html)
+app.get(/^\/(?:[\w-]+\.html)?$/, async (req, res, next) => {
+  const conSesion = Boolean(await auth.buscarSesion(auth.leerToken(req)));
+  if (req.path === '/login.html') return conSesion ? res.redirect('/') : next();
+  if (!conSesion) return res.redirect('/login.html');
   next();
 });
 app.use(express.static(path.join(__dirname, '..', 'public')));
