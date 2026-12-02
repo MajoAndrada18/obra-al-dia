@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Obra al día</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Obra al día</h1>
+    <button id="btn-nuevo" class="btn btn-principal">+ Turno</button>
+  </header>
+
+  <main class="contenido">
+    <!-- Calendario del mes: un puntito por cada turno -->
+    <section class="calendario" aria-label="Calendario">
+      <div class="cal-cabecera">
+        <button id="btn-anterior" class="cal-flecha" aria-label="Mes anterior">‹</button>
+        <h2 id="titulo-mes"></h2>
+        <button id="btn-siguiente" class="cal-flecha" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="cal-dias-semana">
+        <span>Dom</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span>
+      </div>
+      <div id="cal-grilla"></div>
+    </section>
+
+    <!-- Los turnos del día elegido, como tarjetas que se despliegan -->
+    <section aria-live="polite">
+      <label class="interruptor">
+        <span>Todos los turnos del mes</span>
+        <input type="checkbox" id="ver-mes" role="switch">
+        <i aria-hidden="true"></i>
+      </label>
+      <div class="lista-cabecera">
+        <h2 id="titulo-dia"></h2>
+        <button id="btn-hoy" class="btn">Hoy</button>
+      </div>
+      <div id="lista-turnos"></div>
+    </section>
+  </main>
+
+  <div id="aviso" class="aviso" hidden></div>
+
+  <!-- Formulario para agendar o editar un turno -->
+  <dialog id="dlg-turno">
+    <form id="form-turno" method="dialog">
+      <h2 id="form-titulo">Nuevo turno</h2>
+
+      <!-- Al editar, el cliente y el trabajo no se cambian: se muestran fijos -->
+      <p id="f-fijo" class="fijo" hidden></p>
+
+      <div id="bloque-elegir">
+        <label>Cliente
+          <select id="f-cliente" required></select>
+        </label>
+        <fieldset id="nuevo-cliente" hidden>
+          <legend>Cliente nuevo</legend>
+          <label>Nombre <input id="f-cli-nombre" maxlength="100"></label>
+          <label>Teléfono <input id="f-cli-telefono" type="tel" maxlength="30" placeholder="3815550101"></label>
+          <label>Dirección <input id="f-cli-direccion" maxlength="150"></label>
+        </fieldset>
+
+        <label>Trabajo
+          <select id="f-trabajo" required></select>
+        </label>
+        <fieldset id="nuevo-trabajo" hidden>
+          <legend>Trabajo nuevo</legend>
+          <label>Qué hay que hacer <input id="f-tra-titulo" maxlength="120" placeholder="Ej: Revisión de tablero"></label>
+          <label>Dirección del trabajo <input id="f-tra-direccion" maxlength="150" placeholder="Solo si no es la del cliente"></label>
+        </fieldset>
+      </div>
+
+      <div class="fila">
+        <label>Fecha <input id="f-fecha" type="date" required></label>
+        <label>Hora <input id="f-hora" type="time" required></label>
+      </div>
+      <label>Duración estimada
+        <select id="f-duracion" required></select>
+      </label>
+      <label id="campo-estado" hidden>Estado
+        <select id="f-estado">
+          <option value="programado">Programado</option>
+          <option value="realizado">Realizado</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+      </label>
+      <label>Notas <textarea id="f-notas" rows="2" maxlength="2000" placeholder="Ej: llevar cable de 2,5 mm"></textarea></label>
+
+      <p id="f-error" class="error" hidden></p>
+
+      <div class="botones">
+        <button type="button" id="btn-cerrar" class="btn">Cancelar</button>
+        <button type="submit" id="btn-guardar" class="btn btn-principal">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

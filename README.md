@@ -20,7 +20,7 @@ Ver el [relevamiento con el usuario](docs/relevamiento.md): situación actual, n
 1. Instalar dependencias: `npm install`
 2. En MySQL Workbench, ejecutar `db/schema.sql` y después `db/datos-prueba.sql`
 3. Copiar `.env.example` como `.env` y poner tu contraseña de MySQL
-4. `npm run dev` y abrir http://localhost:3000/api/turnos?desde=2026-12-01&hasta=2026-12-07
+4. `npm run dev` y abrir http://localhost:3000 (la agenda). Los datos de prueba tienen turnos el 2, 3 y 4 de diciembre de 2026
 
 ## API
 
