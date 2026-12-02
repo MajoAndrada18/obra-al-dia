@@ -346,14 +346,14 @@ function dibujarTurnos() {
   $('#lista-turnos').innerHTML = turnos.length
     ? `<ul class="lista-turnos-trabajo">${turnos.map((tu) => `
         <li class="estado-${tu.estado}">
-          <a href="/?fecha=${tu.fecha}">${diaYFecha(tu.fecha)}/${tu.fecha.slice(2, 4)}</a>
+          <a href="agenda.html?fecha=${tu.fecha}">${diaYFecha(tu.fecha)}/${tu.fecha.slice(2, 4)}</a>
           · ${hhmm(tu.hora_inicio)} a ${hhmm(tu.hora_fin)}
           ${tu.estado === 'realizado'
             ? ` · <strong>${tu.horas_reales !== null ? `${formatoHoras(tu.horas_reales)} trabajadas` : 'sin horas cargadas'}</strong>`
             : ''}
           ${tu.estado === 'programado' ? '' : `<span class="etiqueta ${tu.estado}">${tu.estado}</span>`}
         </li>`).join('')}</ul>`
-    : '<p class="suave">Sin turnos. Se agendan desde la <a href="/">Agenda</a>.</p>';
+    : '<p class="suave">Sin turnos. Se agendan desde la <a href="agenda.html">Agenda</a>.</p>';
 }
 
 // ---------- Materiales ----------

@@ -53,6 +53,25 @@ router.get('/frecuentes', async (req, res) => {
   res.json({ material: ordenar(grupos.material), mano_obra: ordenar(grupos.mano_obra) });
 });
 
+// GET /api/presupuestos/pendientes → los enviados que esperan respuesta del cliente (incluye los vencidos),
+// el enviado hace más tiempo primero. Va antes de "/:id" para que "pendientes" no se tome como un id.
+router.get('/pendientes', async (req, res) => {
+  const [ids] = await pool.query("SELECT id FROM presupuestos WHERE estado = 'enviado' ORDER BY enviado_en, id");
+  const presupuestos = await Promise.all(ids.map(({ id }) => cargarPresupuesto(id)));
+  res.json(presupuestos.map((p) => ({
+    id: p.id,
+    numero: p.numero,
+    version: p.version,
+    trabajo_id: p.trabajo_id,
+    titulo: p.titulo,
+    cliente_nombre: p.cliente_nombre,
+    estado_actual: p.estado_actual,
+    enviado_en: p.enviado_en,
+    vence_el: p.vence_el,
+    total: p.totales.total,
+  })));
+});
+
 // GET /api/presupuestos?trabajo_id=1 → los presupuestos de un trabajo, con su total
 router.get('/', async (req, res) => {
   const trabajoId = v.entero(req.query.trabajo_id, 'trabajo_id', { requerido: true, min: 1 });

@@ -283,6 +283,15 @@ function linkWhatsApp(telefono, texto = '') {
   return `https://wa.me/${numero}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;
 }
 
+// Confirmación de un turno por WhatsApp (la usan la agenda y el inicio)
+function mensajeConfirmacion(t) {
+  const lugar = t.direccion ? `, en ${t.direccion}` : '';
+  return `Hola ${t.cliente_nombre}! Te confirmo el turno para "${t.titulo}" el ${diaYFecha(t.fecha, true)} `
+    + `a las ${hhmm(t.hora_inicio)} hs${lugar}. Cualquier cosa avisame. ¡Gracias!`;
+}
+
+const linkConfirmacion = (t) => linkWhatsApp(t.cliente_telefono, mensajeConfirmacion(t));
+
 function linkMapa(direccion) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`;
 }

@@ -97,7 +97,7 @@ $('#lista-trabajos').addEventListener('toggle', async (evento) => {
     contenedor.innerHTML = trabajo.turnos.length
       ? `<ul class="lista-turnos-trabajo">${trabajo.turnos.map((tu) => `
           <li class="estado-${tu.estado}">
-            <a href="/?fecha=${tu.fecha}">${diaYFecha(tu.fecha)}/${tu.fecha.slice(2, 4)}</a>
+            <a href="agenda.html?fecha=${tu.fecha}">${diaYFecha(tu.fecha)}/${tu.fecha.slice(2, 4)}</a>
             · ${hhmm(tu.hora_inicio)} a ${hhmm(tu.hora_fin)}
             ${tu.estado === 'programado' ? '' : `<span class="etiqueta ${tu.estado}">${tu.estado}</span>`}
           </li>`).join('')}</ul>`

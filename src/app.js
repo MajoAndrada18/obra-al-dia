@@ -17,11 +17,16 @@ const app = express();
 app.use(express.json());
 
 // Las páginas solo se muestran con sesión; si no, se manda al login.
-// Y si ya ingresó, el login lo lleva directo a la agenda.
-// La expresión toma "/" y cualquier página .html (ej: /clientes.html)
-app.get(/^\/(?:[\w-]+\.html)?$/, async (req, res, next) => {
+// Y si ya ingresó, el login lo lleva directo al inicio.
+// Se considera página todo lo que termina en "/" (una carpeta: se sirve su index.html) o en ".html",
+// sin importar mayúsculas: en Windows "/INDEX.HTML" o "//" también entregarían una página.
+app.use(async (req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const esPagina = req.path.endsWith('/') || /\.html?$/i.test(req.path);
+  if (!esPagina) return next();
+
   const conSesion = Boolean(await auth.buscarSesion(auth.leerToken(req)));
-  if (req.path === '/login.html') return conSesion ? res.redirect('/') : next();
+  if (path.basename(req.path).toLowerCase() === 'login.html') return conSesion ? res.redirect('/') : next();
   if (!conSesion) return res.redirect('/login.html');
   next();
 });

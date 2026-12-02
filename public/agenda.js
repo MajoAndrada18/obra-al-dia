@@ -8,16 +8,6 @@ const estado = {
   editando: null,      // el turno que se está editando, o null si es uno nuevo
 };
 
-// ---------- Confirmación por WhatsApp ----------
-
-function mensajeConfirmacion(t) {
-  const lugar = t.direccion ? `, en ${t.direccion}` : '';
-  return `Hola ${t.cliente_nombre}! Te confirmo el turno para "${t.titulo}" el ${diaYFecha(t.fecha, true)} `
-    + `a las ${hhmm(t.hora_inicio)} hs${lugar}. Cualquier cosa avisame. ¡Gracias!`;
-}
-
-const linkConfirmacion = (t) => linkWhatsApp(t.cliente_telefono, mensajeConfirmacion(t));
-
 // ---------- Carga de datos ----------
 
 // La grilla arranca el domingo anterior al día 1 y termina el sábado posterior al último día
@@ -47,6 +37,7 @@ function elegirDia(fecha) {
   if (primeroDelMes(fecha) !== estado.mes) {
     estado.mes = primeroDelMes(fecha);
     cargarMes();
+if (parametros.get('nuevo')) abrirFormulario();
   } else {
     dibujar();
   }
@@ -105,7 +96,8 @@ function htmlResumen(turnos) {
     <div class="cal-resumen">
       ${turnos.map((t) => `
         <button class="resumen-linea estado-${t.estado}" data-accion="ir-a" data-id="${t.id}">
-          ${esc(t.cliente_nombre)} | ${esc(t.titulo)} | ${hhmm(t.hora_inicio)} a ${hhmm(t.hora_fin)}
+          ${t.estado === 'cancelado' ? '' : `<i class="punto ${t.estado}" aria-hidden="true"></i>`}
+          ${esc(t.cliente_nombre)} | ${esc(t.titulo)} | ${hhmm(t.hora_inicio)} a ${hhmm(t.hora_fin)}${t.estado === 'realizado' ? ' ✓' : ''}
         </button>`).join('')}
     </div>`;
 }
@@ -136,6 +128,7 @@ function cambiarMes(sentido) {
   estado.mes = sumarMeses(estado.mes, sentido);
   estado.seleccionado = primeroDelMes(hoy()) === estado.mes ? hoy() : estado.mes;
   cargarMes();
+if (parametros.get('nuevo')) abrirFormulario();
 }
 
 // ---------- Lista de turnos del día ----------
@@ -225,6 +218,7 @@ $('#lista-turnos').addEventListener('click', async (evento) => {
     await cambiarEstado(id, 'cancelado');
     avisar('Turno cancelado');
     await cargarMes();
+if (parametros.get('nuevo')) abrirFormulario();
   } catch (error) {
     avisar(error.message, true);
     boton.disabled = false;
@@ -258,6 +252,7 @@ $('#form-horas').addEventListener('submit', async (evento) => {
     dialogoHoras.close();
     avisar('Turno marcado como realizado');
     await cargarMes();
+if (parametros.get('nuevo')) abrirFormulario();
   } catch (error) {
     $('#h-error').textContent = error.message;
     $('#h-error').hidden = false;
@@ -420,6 +415,7 @@ $('#form-turno').addEventListener('submit', async (evento) => {
     estado.seleccionado = datos.fecha;
     estado.mes = primeroDelMes(datos.fecha);
     await cargarMes();
+if (parametros.get('nuevo')) abrirFormulario();
   } catch (error) {
     mostrarError(error.message);
   } finally {
@@ -428,8 +424,11 @@ $('#form-turno').addEventListener('submit', async (evento) => {
 });
 
 // ---------- Inicio ----------
-// Si se llega con ?fecha=AAAA-MM-DD (por ejemplo, desde la ficha de un cliente), se abre ese día
-const fechaPedida = new URLSearchParams(location.search).get('fecha');
+// Si se llega con ?fecha=AAAA-MM-DD (por ejemplo, desde la ficha de un cliente), se abre ese día.
+// Con ?nuevo=1 (el acceso rápido del inicio) se abre directamente el formulario de turno nuevo.
+const parametros = new URLSearchParams(location.search);
+const fechaPedida = parametros.get('fecha');
 estado.seleccionado = /^\d{4}-\d{2}-\d{2}$/.test(fechaPedida || '') ? fechaPedida : hoy();
 estado.mes = primeroDelMes(estado.seleccionado);
 cargarMes();
+if (parametros.get('nuevo')) abrirFormulario();

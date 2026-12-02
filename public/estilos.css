@@ -24,8 +24,8 @@
   --resumen-fondo: var(--principal-oscuro);
   --campo: #fff;                        /* fondo de inputs y selects */
   --otro-mes: #a3acb8;                  /* días de otro mes en el calendario */
-  --pendiente: #c58a00;
-  --pendiente-texto: #8a6100;
+  --pendiente: #d96a0b;                 /* naranja: turnos y trabajos pendientes */
+  --pendiente-texto: #9a4f00;
   --aviso-fondo: var(--texto);
   --aviso-texto: #fff;
 }
@@ -54,8 +54,8 @@
   --resumen-fondo: #1b2740;
   --campo: #0f1828;
   --otro-mes: #4b5a73;
-  --pendiente: #ffb020;
-  --pendiente-texto: #ffcf66;
+  --pendiente: #ff8c2e;
+  --pendiente-texto: #ffb070;
   --aviso-fondo: #e8edf5;
   --aviso-texto: #0b1120;
 }
@@ -211,8 +211,23 @@ button, input, select, textarea { font: inherit; }
 .cal-dia.elegido .cal-numero { background: var(--principal); color: var(--sobre-principal); font-weight: 700; }
 
 .cal-puntos { display: flex; gap: 2px; min-height: 7px; align-items: center; }
-.punto { width: 6px; height: 6px; border-radius: 50%; background: var(--principal); }
+/* Una barrita por turno: naranja si está pendiente, verde si ya se hizo */
+.punto { width: 10px; height: 4px; border-radius: 2px; background: var(--pendiente); }
 .punto.realizado { background: var(--ok); }
+.cal-puntos { gap: 3px; flex-wrap: wrap; justify-content: center; max-width: 44px; }
+
+/* Referencia de colores debajo del calendario */
+.cal-leyenda {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 8px 0 10px;
+  font-size: .8rem;
+  color: var(--suave);
+  border-top: 1px solid var(--borde);
+}
+.cal-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.cal-leyenda .punto { display: inline-block; }
 .mas { font-style: normal; font-size: .7rem; line-height: 1; color: var(--principal); font-weight: 700; }
 
 /* Resumen del día elegido, debajo de su semana */
@@ -236,6 +251,7 @@ button, input, select, textarea { font: inherit; }
 }
 .resumen-linea:hover { text-decoration: underline; }
 .resumen-linea.estado-cancelado { opacity: .6; text-decoration: line-through; }
+.resumen-linea .punto { display: inline-block; vertical-align: middle; margin-right: 6px; }
 .resumen-vacio { margin: 6px 0; }
 
 /* ---------- Interruptor "todos los turnos del mes" ---------- */
@@ -301,7 +317,7 @@ button, input, select, textarea { font: inherit; }
 .turno {
   background: var(--tarjeta);
   border: 1px solid var(--borde);
-  border-left: 5px solid var(--principal);
+  border-left: 5px solid var(--pendiente);
   border-radius: var(--radio);
   margin-bottom: 10px;
   scroll-margin-top: 120px; /* que la barra de arriba (con el menú) no la tape al bajar hasta ella */
@@ -448,28 +464,66 @@ legend { font-size: .85rem; color: var(--suave); padding: 0 4px; }
 #form-login { display: grid; gap: 14px; }
 #form-login .btn { justify-content: center; width: 100%; font-weight: 600; }
 
-/* ---------- Menú (Agenda / Clientes) ---------- */
+/* ---------- Menú de secciones ---------- */
 
 .barra { flex-wrap: wrap; gap: 8px 14px; }
+.barra h1 { margin-right: auto; }
+.icono {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
 .menu { display: flex; gap: 4px; }
 .menu a {
-  color: var(--sobre-barra);
+  display: flex;
+  align-items: center;
+  gap: 6px;
   text-decoration: none;
-  padding: 8px 12px;
   border-radius: var(--radio);
-  opacity: .85;
 }
-.menu a:hover { opacity: 1; background: rgba(255, 255, 255, .12); }
-.menu a[aria-current="page"] { opacity: 1; background: rgba(255, 255, 255, .2); font-weight: 600; }
 
-/* En el celular: el nombre y los botones arriba, el menú abajo ocupando todo el ancho */
-@media (max-width: 599px) {
-  .menu { order: 3; width: 100%; }
-  .menu a { flex: 1; text-align: center; }
-}
-@media (min-width: 600px) {
-  .barra h1 { margin-right: auto; }
+/* En la compu: arriba, en la barra, con ícono chico y texto */
+@media (min-width: 700px) {
   .menu { margin-right: auto; }
+  .menu a { color: var(--sobre-barra); padding: 8px 12px; opacity: .85; }
+  .menu a:hover { opacity: 1; background: rgba(255, 255, 255, .12); }
+  .menu a[aria-current="page"] { opacity: 1; background: rgba(255, 255, 255, .2); font-weight: 600; }
+  .menu .icono { width: 18px; height: 18px; }
+}
+
+/* En el celular: fijo abajo, como en las apps, para manejarlo con el pulgar */
+@media (max-width: 699px) {
+  .menu {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    gap: 0;
+    background: var(--tarjeta);
+    border-top: 1px solid var(--borde);
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, .06);
+    padding-bottom: env(safe-area-inset-bottom); /* deja lugar a la barrita de inicio del iPhone */
+  }
+  .menu a {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 2px 6px;
+    color: var(--suave);
+    font-size: .72rem;
+    border-radius: 0;
+  }
+  .menu a[aria-current="page"] { color: var(--principal); font-weight: 700; }
+  .menu a[aria-current="page"] .icono { stroke-width: 2.3; }
+  /* Que el contenido y los avisos no queden tapados por el menú */
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .aviso { bottom: calc(78px + env(safe-area-inset-bottom)); }
 }
 
 /* ---------- Clientes ---------- */
@@ -835,3 +889,103 @@ body.modo-lectura .editable-solo { display: none; }
   font-variant-numeric: tabular-nums;
 }
 .saldo-favor-texto { color: var(--pendiente-texto); }
+
+/* ---------- Inicio ---------- */
+
+.saludo h2 { margin: 4px 0 0; font-size: 1.5rem; }
+.saludo p { margin: 2px 0 0; text-transform: capitalize; }
+
+/* Accesos rápidos: tres botones grandes */
+.accesos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.acceso {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 6px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  color: var(--texto);
+  text-decoration: none;
+  font-weight: 600;
+}
+.acceso:hover { border-color: var(--principal); }
+.acceso-icono {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--principal);
+  color: var(--sobre-principal);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.bloque { display: grid; gap: 8px; }
+.bloque-cabecera { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.bloque-cabecera h2 { margin: 0; font-size: 1.1rem; }
+.bloque-cabecera a, .ver-mas { color: var(--principal); text-decoration: none; font-weight: 600; font-size: .92rem; }
+.vacio-chico { padding: 16px; }
+.vacio a { color: var(--principal); }
+
+/* Turnos de hoy */
+.tarjeta-hoy {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 12px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-left: 5px solid var(--pendiente);
+  border-radius: var(--radio);
+  padding: 12px;
+}
+.tarjeta-hoy.estado-realizado { border-left-color: var(--ok); }
+.tarjeta-hoy-hora { display: grid; align-content: start; font-variant-numeric: tabular-nums; }
+.tarjeta-hoy-hora strong { font-size: 1.15rem; }
+.tarjeta-hoy-hora span { color: var(--suave); font-size: .9rem; }
+.tarjeta-hoy-cuerpo { display: grid; gap: 2px; min-width: 0; }
+.tarjeta-hoy-cuerpo a { text-decoration: none; }
+.tarjeta-hoy-cliente { color: var(--texto); font-weight: 700; font-size: 1.05rem; }
+.acciones-hoy { padding: 6px 0 0; }
+
+/* Listas cortas (próximos turnos, deudas, presupuestos) */
+.lista-simple {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+.lista-simple li + li { border-top: 1px solid var(--borde); }
+.lista-simple a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  color: var(--texto);
+  text-decoration: none;
+}
+.lista-simple a:hover { background: var(--principal-claro); }
+.lista-simple-fecha { color: var(--principal); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; text-transform: capitalize; }
+.lista-simple-texto { flex: 1; min-width: 0; }
+.lista-simple-texto .suave { display: block; font-size: .88rem; }
+.lista-simple-monto { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* "Te deben $ X" en chico */
+.total-chico {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: var(--radio);
+  background: var(--principal);
+  color: var(--sobre-principal);
+  text-decoration: none;
+}
+.total-chico strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }

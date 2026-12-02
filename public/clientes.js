@@ -83,5 +83,7 @@ $('#form-cliente').addEventListener('submit', async (evento) => {
 
 // ---------- Inicio ----------
 cargarClientes();
+// Con ?nuevo=1 (el acceso rápido del inicio) se abre directamente el formulario de cliente nuevo
+if (new URLSearchParams(location.search).get('nuevo')) $('#btn-nuevo').click();
 // En la compu se puede escribir directo; en el celular no, para que no salte el teclado
 if (matchMedia('(min-width: 700px)').matches) $('#buscar').focus();

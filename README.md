@@ -50,6 +50,7 @@ Todas las rutas, salvo `/api/salud` y las de `/api/auth`, piden haber ingresado 
 | POST / GET / DELETE | `/api/configuracion/logo` | Sube (PNG o JPEG), muestra o quita el logo |
 | GET | `/api/presupuestos?trabajo_id=` | Los presupuestos de un trabajo, con su estado y total |
 | GET | `/api/presupuestos/frecuentes` | Materiales y mano de obra ya usados, con su último precio |
+| GET | `/api/presupuestos/pendientes` | Presupuestos enviados que esperan respuesta (para el inicio) |
 | POST | `/api/presupuestos` | Crea un borrador con los materiales del trabajo |
 | GET / PUT / DELETE | `/api/presupuestos/:id` | Lee, guarda o descarta un borrador (los enviados no se modifican) |
 | PUT | `/api/presupuestos/:id/estado` | Pasa a enviado, aceptado o rechazado ("vencido" se calcula solo) |
