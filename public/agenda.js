@@ -163,13 +163,13 @@ function htmlTarjeta(t, abierta) {
     <details class="turno estado-${t.estado}" id="turno-${t.id}" ${abierta ? 'open' : ''}>
       <summary>
         <span class="turno-cliente">${esc(t.cliente_nombre)} <span class="turno-fecha">${diaYFecha(t.fecha)}</span>${etiqueta}</span>
-        <span class="turno-horario">🕑 ${hhmm(t.hora_inicio)} a ${hhmm(t.hora_fin)}</span>
+        <span class="turno-horario">${icono('reloj')} ${hhmm(t.hora_inicio)} a ${hhmm(t.hora_fin)}</span>
       </summary>
       <dl class="turno-detalle">
         <dt>Cliente</dt><dd><a href="cliente.html?id=${t.cliente_id}">${esc(t.cliente_nombre)} · ver ficha</a></dd>
         <dt>Trabajo</dt><dd><a href="trabajo.html?id=${t.trabajo_id}">${esc(t.titulo)} · ver trabajo</a></dd>
         <dt>Horario</dt><dd>De ${hhmm(t.hora_inicio)} a ${hhmm(t.hora_fin)} (${formatoDuracion(t.duracion_min)})</dd>
-        ${t.direccion ? `<dt>Dirección</dt><dd><a href="${linkMapa(t.direccion)}" target="_blank" rel="noopener">📍 ${esc(t.direccion)}</a></dd>` : ''}
+        ${t.direccion ? `<dt>Dirección</dt><dd><a href="${linkMapa(t.direccion)}" target="_blank" rel="noopener">${icono('pin')} ${esc(t.direccion)}</a></dd>` : ''}
         ${t.cliente_telefono ? `<dt>Teléfono</dt><dd>${esc(t.cliente_telefono)}</dd>` : ''}
         ${t.notas ? `<dt>Notas</dt><dd class="turno-notas">${esc(t.notas)}</dd>` : ''}
         <dt>Estado</dt><dd>${t.estado[0].toUpperCase() + t.estado.slice(1)}</dd>

@@ -13,8 +13,8 @@ function htmlCliente(c) {
   return `
     <a class="fila-cliente" href="cliente.html?id=${c.id}">
       <span class="fila-nombre">${esc(c.nombre)}</span>
-      ${c.telefono ? `<span class="fila-dato">📞 ${esc(c.telefono)}</span>` : ''}
-      ${c.direccion ? `<span class="fila-dato">📍 ${esc(c.direccion)}</span>` : ''}
+      ${c.telefono ? `<span class="fila-dato">${icono('telefono')} ${esc(c.telefono)}</span>` : ''}
+      ${c.direccion ? `<span class="fila-dato">${icono('pin')} ${esc(c.direccion)}</span>` : ''}
       <span class="fila-actividad">${resumenActividad(c)}</span>
     </a>`;
 }

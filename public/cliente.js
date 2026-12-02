@@ -38,7 +38,7 @@ function dibujarFicha() {
     <dl class="ficha-datos">
       <dt>Teléfono</dt><dd>${c.telefono ? esc(c.telefono) : '<span class="suave">Sin cargar</span>'}</dd>
       <dt>Dirección</dt><dd>${c.direccion
-        ? `<a href="${linkMapa(c.direccion)}" target="_blank" rel="noopener">📍 ${esc(c.direccion)}</a>`
+        ? `<a href="${linkMapa(c.direccion)}" target="_blank" rel="noopener">${icono('pin')} ${esc(c.direccion)}</a>`
         : '<span class="suave">Sin cargar</span>'}</dd>
       ${c.notas ? `<dt>Notas</dt><dd class="turno-notas">${esc(c.notas)}</dd>` : ''}
       <dt>Cliente desde</dt><dd>${fechaCorta(c.creado_en.slice(0, 10))}</dd>
@@ -72,7 +72,7 @@ function dibujarTrabajos() {
         <div class="trabajo-cuerpo">
           <dl class="turno-detalle">
             ${t.descripcion ? `<dt>Descripción</dt><dd class="turno-notas">${esc(t.descripcion)}</dd>` : ''}
-            ${t.direccion ? `<dt>Dirección</dt><dd><a href="${linkMapa(t.direccion)}" target="_blank" rel="noopener">📍 ${esc(t.direccion)}</a></dd>` : ''}
+            ${t.direccion ? `<dt>Dirección</dt><dd><a href="${linkMapa(t.direccion)}" target="_blank" rel="noopener">${icono('pin')} ${esc(t.direccion)}</a></dd>` : ''}
             <dt>Creado</dt><dd>${fechaCorta(t.creado_en.slice(0, 10))}</dd>
           </dl>
           <h3 class="subtitulo">Turnos</h3>

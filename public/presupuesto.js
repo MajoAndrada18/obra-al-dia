@@ -132,7 +132,7 @@ function dibujarCabecera() {
 
 function dibujarAcciones() {
   const actual = estado.p.estado_actual;
-  const compartir = puedeCompartirArchivos ? '📤 Compartir PDF' : '⬇ Descargar PDF';
+  const compartir = `${iconoCompartir()} ${puedeCompartirArchivos ? 'Compartir PDF' : 'Descargar PDF'}`;
   const botones = [];
 
   if (actual === 'borrador') {

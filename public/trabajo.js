@@ -58,7 +58,7 @@ function dibujarFicha() {
     </div>
     <dl class="ficha-datos">
       <dt>Cliente</dt><dd><a href="cliente.html?id=${t.cliente_id}">${esc(t.cliente_nombre)}</a></dd>
-      ${t.direccion_trabajo ? `<dt>Dirección</dt><dd><a href="${linkMapa(t.direccion_trabajo)}" target="_blank" rel="noopener">📍 ${esc(t.direccion_trabajo)}</a></dd>` : ''}
+      ${t.direccion_trabajo ? `<dt>Dirección</dt><dd><a href="${linkMapa(t.direccion_trabajo)}" target="_blank" rel="noopener">${icono('pin')} ${esc(t.direccion_trabajo)}</a></dd>` : ''}
       ${t.descripcion ? `<dt>Descripción</dt><dd class="turno-notas">${esc(t.descripcion)}</dd>` : ''}
       <dt><label for="estado-trabajo">Estado</label></dt>
       <dd>
@@ -231,7 +231,7 @@ function dibujarPagos() {
             ${pg.nota ? `<span class="suave">${esc(pg.nota)}</span>` : ''}
           </div>
           <div class="material-botones">
-            <button class="btn btn-chico ${pg.id === pagoRecienCargado ? 'btn-principal' : ''}" data-recibo="${pg.id}">${puedeCompartirArchivos ? '📤' : '⬇'} Recibo</button>
+            <button class="btn btn-chico ${pg.id === pagoRecienCargado ? 'btn-principal' : ''}" data-recibo="${pg.id}">${iconoCompartir()} Recibo</button>
             <button class="btn btn-chico btn-peligro" data-borrar-pago="${pg.id}" aria-label="Borrar pago">✕</button>
           </div>
         </li>`).join('')}</ul>`

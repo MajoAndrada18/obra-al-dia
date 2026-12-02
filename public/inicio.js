@@ -34,7 +34,7 @@ function htmlTurnoDeHoy(t) {
         <a class="suave" href="trabajo.html?id=${t.trabajo_id}">${esc(t.titulo)}</a>
         ${t.estado === 'programado' ? '' : `<span class="etiqueta ${t.estado}">${t.estado}</span>`}
         <div class="acciones acciones-hoy">
-          ${t.direccion ? `<a class="btn btn-chico" href="${linkMapa(t.direccion)}" target="_blank" rel="noopener">📍 Cómo llegar</a>` : ''}
+          ${t.direccion ? `<a class="btn btn-chico" href="${linkMapa(t.direccion)}" target="_blank" rel="noopener">${icono('pin')} Cómo llegar</a>` : ''}
           ${whatsapp ? `<a class="btn btn-chico btn-whatsapp" href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
           ${t.cliente_telefono ? `<a class="btn btn-chico" href="tel:${esc(t.cliente_telefono)}">Llamar</a>` : ''}
         </div>

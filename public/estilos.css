@@ -1,7 +1,7 @@
 /* Obra al día: pensado primero para el celular, y se acomoda en la compu */
 
 :root {
-  --fondo: #f4f5f7;
+  --fondo: #f2f4f7;
   --tarjeta: #ffffff;
   --texto: #1f2328;
   --suave: #5f6b7a;
@@ -268,7 +268,10 @@ button, input, select, textarea { font: inherit; }
   color: var(--texto);
   cursor: pointer;
 }
-.interruptor input { position: absolute; opacity: 0; pointer-events: none; }
+/* La casilla real queda invisible encima del dibujo. El recuadro es su referencia (position: relative):
+   sin eso se ubicaba respecto de la página y, con width 100 %, la ensanchaba en el celular. */
+.interruptor { position: relative; }
+.interruptor input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
 .interruptor i {
   position: relative;
   width: 48px;
@@ -302,7 +305,8 @@ button, input, select, textarea { font: inherit; }
   gap: 10px;
   margin-bottom: 10px;
 }
-.lista-cabecera h2 { margin: 0; font-size: 1.1rem; text-transform: capitalize; }
+.lista-cabecera h2 { margin: 0; font-size: 1.1rem; }
+#titulo-dia::first-letter { text-transform: uppercase; }
 
 .vacio {
   text-align: center;
@@ -893,7 +897,8 @@ body.modo-lectura .editable-solo { display: none; }
 /* ---------- Inicio ---------- */
 
 .saludo h2 { margin: 4px 0 0; font-size: 1.5rem; }
-.saludo p { margin: 2px 0 0; text-transform: capitalize; }
+.saludo p { margin: 2px 0 0; }
+.saludo p::first-letter { text-transform: uppercase; }
 
 /* Accesos rápidos: tres botones grandes */
 .accesos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -989,3 +994,118 @@ body.modo-lectura .editable-solo { display: none; }
   text-decoration: none;
 }
 .total-chico strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+
+/* =====================================================================
+   Pulido visual: reglas comunes a todas las pantallas
+   (sombras, esquinas, etiquetas, botones, campos e íconos)
+   ===================================================================== */
+
+:root {
+  --radio: 12px;
+  --borde-suave: #e4e7ec;
+  --sombra: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .07);
+  --barra-fondo: linear-gradient(135deg, #2366c9, #1b4f9e);
+}
+.tema-electrico {
+  --borde-suave: var(--borde);
+  --sombra: 0 1px 2px rgba(0, 0, 0, .35);
+  --barra-fondo: var(--barra);
+}
+
+body { -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { letter-spacing: -.01em; }
+
+/* Barra superior y cabecera del calendario con un degradé suave */
+.barra, .cal-cabecera { background: var(--barra-fondo); }
+.barra { box-shadow: 0 1px 4px rgba(16, 24, 40, .12); }
+
+/* Superficies (tarjetas, listas, cajas): borde suave y una sombra apenas visible */
+.caja, .ficha, .turno, .trabajo, .fila-cliente, .lista-simple, .tarjeta-hoy, .dato,
+.acceso, .calendario, .interruptor, .total-adeudado, .login, .dia {
+  box-shadow: var(--sombra);
+}
+.caja, .fila-cliente, .lista-simple, .dato, .acceso, .calendario, .interruptor, .dia {
+  border-color: var(--borde-suave);
+}
+/* Las que tienen un borde de color (el estado a la izquierda, o la franja de arriba)
+   lo conservan: el borde suave va solo en los otros lados */
+.turno, .trabajo, .tarjeta-hoy {
+  border-top-color: var(--borde-suave);
+  border-right-color: var(--borde-suave);
+  border-bottom-color: var(--borde-suave);
+}
+.ficha, .total-adeudado, .login {
+  border-left-color: var(--borde-suave);
+  border-right-color: var(--borde-suave);
+  border-bottom-color: var(--borde-suave);
+}
+.fila-cliente, .acceso, .lista-simple a { transition: border-color .15s, background-color .15s; }
+
+/* Etiquetas de estado: fondo suave del mismo color que el texto */
+.etiqueta {
+  border: 0;
+  font-weight: 600;
+  padding: 2px 9px;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+/* Que una etiqueta no se estire a todo el ancho dentro de una grilla */
+.tarjeta-hoy-cuerpo .etiqueta, .material-texto .etiqueta { justify-self: start; margin-left: 0; }
+
+/* Botones */
+.btn { font-weight: 500; transition: background-color .15s, border-color .15s, transform .05s; }
+.btn:active { transform: scale(.98); }
+.btn-principal { font-weight: 600; box-shadow: 0 1px 2px rgba(16, 24, 40, .12); }
+.btn:focus-visible, .btn-salir:focus-visible, .menu a:focus-visible, .acceso:focus-visible,
+.fila-cliente:focus-visible, .lista-simple a:focus-visible {
+  outline: 2px solid var(--principal);
+  outline-offset: 2px;
+}
+.btn-salir { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+.btn-tema .icono { width: 18px; height: 18px; }
+
+/* Campos: altura cómoda para el dedo */
+input, select, textarea { border-radius: 10px; border-color: var(--borde); }
+input:not([type="checkbox"]):not([type="file"]), select { min-height: 44px; }
+
+/* Íconos chicos dentro de textos y botones (ubicación, teléfono, reloj, compartir) */
+.icono-chico { width: 1.05em; height: 1.05em; vertical-align: -.16em; stroke-width: 2; }
+.fila-dato .icono-chico { color: var(--principal); margin-right: 2px; }
+.acceso-icono .icono { width: 20px; height: 20px; }
+
+/* Presupuesto en solo lectura: la lista ya está dentro de una caja con relleno */
+.items > .materiales { padding: 0; }
+.items > .materiales .material:last-child { border-bottom: 0; }
+
+/* Pantalla de ingreso */
+.login { border-top-width: 6px; border-radius: 16px; padding: 28px 24px; }
+
+/* Mensajes vacíos del inicio dentro de una tarjeta, como el resto de los bloques */
+#proximos > p.suave, #cobrar > p.suave, #pendientes > p.suave {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde-suave);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+/* Un rayito antes del nombre de la app, a modo de logo. Se dibuja con una máscara
+   para que tome el color del título en los dos temas. */
+.barra h1 { display: flex; align-items: center; gap: 6px; }
+.barra h1::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 1.5 3.5 14H11l-1.5 8.5L20.5 10H13z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 1.5 3.5 14H11l-1.5 8.5L20.5 10H13z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.login h1 { display: flex; align-items: center; gap: 8px; }
+.login h1::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 1.5 3.5 14H11l-1.5 8.5L20.5 10H13z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 1.5 3.5 14H11l-1.5 8.5L20.5 10H13z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
