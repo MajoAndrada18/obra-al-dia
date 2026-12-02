@@ -30,6 +30,23 @@ function entero(valor, campo, { requerido = false, min, max } = {}) {
   return numero;
 }
 
+// Número con hasta 2 decimales (cantidades, precios, horas). Acepta coma o punto: "2,5" o "2.5".
+function decimal(valor, campo, { requerido = false, min, max } = {}) {
+  if (valor === undefined || valor === null || String(valor).trim() === '') {
+    if (requerido) throw new ErrorValidacion(`El campo "${campo}" es obligatorio`);
+    return null;
+  }
+  const numero = Number(String(valor).trim().replace(',', '.'));
+  if (!Number.isFinite(numero)) throw new ErrorValidacion(`El campo "${campo}" tiene que ser un número`);
+  // Se compara con un margen chico porque, por ejemplo, 0.1 * 100 da 10.000000000000002
+  if (Math.abs(numero * 100 - Math.round(numero * 100)) > 1e-6) {
+    throw new ErrorValidacion(`El campo "${campo}" admite hasta 2 decimales`);
+  }
+  if (min !== undefined && numero < min) throw new ErrorValidacion(`El campo "${campo}" tiene que ser al menos ${min}`);
+  if (max !== undefined && numero > max) throw new ErrorValidacion(`El campo "${campo}" puede ser como máximo ${max}`);
+  return numero;
+}
+
 function fecha(valor, campo, { requerido = false } = {}) {
   if (!valor) {
     if (requerido) throw new ErrorValidacion(`El campo "${campo}" es obligatorio`);
@@ -60,4 +77,4 @@ function opcion(valor, campo, opciones, { requerido = false } = {}) {
   return valor;
 }
 
-module.exports = { ErrorValidacion, texto, entero, fecha, hora, opcion };
+module.exports = { ErrorValidacion, texto, entero, decimal, fecha, hora, opcion };

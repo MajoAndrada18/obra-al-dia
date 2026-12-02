@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trabajo · Obra al día</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Obra al día</h1>
+    <nav class="menu">
+      <a href="/">Agenda</a>
+      <a href="clientes.html" aria-current="page">Clientes</a>
+    </nav>
+    <div class="barra-derecha">
+      <button id="btn-salir" class="btn-salir" title="Cerrar sesión">Salir</button>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <a id="volver" class="volver" href="clientes.html">‹ Clientes</a>
+
+    <!-- Datos del trabajo -->
+    <section id="ficha" class="ficha" aria-live="polite">
+      <p class="vacio">Cargando…</p>
+    </section>
+
+    <!-- Totales -->
+    <section id="resumen" class="resumen" hidden></section>
+
+    <!-- Turnos -->
+    <section id="seccion-turnos" hidden>
+      <h2 class="titulo-seccion">Turnos</h2>
+      <div id="lista-turnos" class="caja"></div>
+    </section>
+
+    <!-- Materiales -->
+    <section id="seccion-materiales" hidden>
+      <div class="lista-cabecera">
+        <h2 class="titulo-seccion">Materiales</h2>
+        <button id="btn-agregar-material" class="btn btn-principal">+ Agregar material</button>
+      </div>
+
+      <form id="form-material" class="caja form-material" hidden>
+        <h3 id="m-titulo-form">Nuevo material</h3>
+        <label>Material
+          <input id="m-nombre" list="frecuentes" required maxlength="120" autocomplete="off" placeholder="Ej: Cable 2,5 mm">
+        </label>
+        <div class="fila fila-3">
+          <label>Cantidad <input id="m-cantidad" inputmode="decimal" required placeholder="20"></label>
+          <label>Unidad <input id="m-unidad" list="unidades" maxlength="20" placeholder="m"></label>
+          <label>Precio unitario <input id="m-precio" inputmode="decimal" placeholder="Opcional"></label>
+        </div>
+        <p id="m-error" class="error" hidden></p>
+        <div class="botones">
+          <button type="button" id="btn-cancelar-material" class="btn">Cancelar</button>
+          <button type="submit" id="btn-guardar-material" class="btn btn-principal">Agregar</button>
+        </div>
+      </form>
+
+      <div id="lista-materiales"></div>
+    </section>
+
+    <!-- Fotos -->
+    <section id="seccion-fotos" hidden>
+      <div class="lista-cabecera">
+        <h2 class="titulo-seccion">Fotos</h2>
+        <!-- En el celular, "image/*" deja elegir entre sacar una foto o buscarla en la galería -->
+        <label class="btn btn-principal">
+          + Foto
+          <!-- Se oculta con CSS y no con "hidden": algunos celulares no abren un input oculto del todo -->
+          <input id="input-fotos" class="oculto-visual" type="file" accept="image/*" multiple>
+        </label>
+      </div>
+      <p id="estado-subida" class="suave" hidden></p>
+      <div id="lista-fotos" class="grilla-fotos"></div>
+    </section>
+  </main>
+
+  <div id="aviso" class="aviso" hidden></div>
+
+  <!-- Sugerencias -->
+  <datalist id="frecuentes"></datalist>
+  <datalist id="unidades">
+    <option value="m"></option>
+    <option value="u"></option>
+    <option value="rollo"></option>
+    <option value="caja"></option>
+    <option value="par"></option>
+    <option value="kg"></option>
+  </datalist>
+
+  <!-- Foto en grande -->
+  <dialog id="dlg-foto" class="dlg-foto">
+    <form id="form-foto" class="form-dialogo" method="dialog">
+      <img id="foto-grande" alt="">
+      <label>Descripción <input id="foto-descripcion" maxlength="150" placeholder="Ej: Tablero antes"></label>
+      <p id="foto-error" class="error" hidden></p>
+      <div class="botones botones-separados">
+        <button type="button" id="btn-borrar-foto" class="btn btn-peligro">Borrar foto</button>
+        <span>
+          <button type="button" class="btn" data-cerrar>Cerrar</button>
+          <button type="submit" class="btn btn-principal">Guardar</button>
+        </span>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="comun.js"></script>
+  <script src="trabajo.js"></script>
+</body>
+</html>

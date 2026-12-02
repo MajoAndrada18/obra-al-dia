@@ -14,7 +14,10 @@ function leerTurno(body) {
     duracion_min: v.entero(body.duracion_min, 'duracion_min', { requerido: true, min: 30, max: 720 }),
     estado: v.opcion(body.estado, 'estado', ESTADOS) || 'programado',
     notas: v.texto(body.notas, 'notas', { max: 2000 }),
+    horas_reales: v.decimal(body.horas_reales, 'horas_reales', { min: 0.25, max: 24 }),
   };
+  // Las horas reales solo tienen sentido en un turno realizado
+  if (turno.estado !== 'realizado') turno.horas_reales = null;
 
   // El turno tiene que terminar el mismo día (a las 00:00 como mucho).
   // Si pasara la medianoche, el control de superposición no lo vería chocar con los turnos del día siguiente.
@@ -90,8 +93,9 @@ router.post('/', async (req, res) => {
   }
 
   const [resultado] = await pool.query(
-    'INSERT INTO turnos (trabajo_id, fecha, hora_inicio, duracion_min, estado, notas) VALUES (?, ?, ?, ?, ?, ?)',
-    [t.trabajo_id, t.fecha, t.hora_inicio, t.duracion_min, t.estado, t.notas]
+    `INSERT INTO turnos (trabajo_id, fecha, hora_inicio, duracion_min, estado, notas, horas_reales)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [t.trabajo_id, t.fecha, t.hora_inicio, t.duracion_min, t.estado, t.notas, t.horas_reales]
   );
   const [[turno]] = await pool.query('SELECT * FROM turnos WHERE id = ?', [resultado.insertId]);
   res.status(201).json(turno);
@@ -109,9 +113,10 @@ router.put('/:id', async (req, res) => {
   }
 
   const [resultado] = await pool.query(
-    `UPDATE turnos SET trabajo_id = ?, fecha = ?, hora_inicio = ?, duracion_min = ?, estado = ?, notas = ?
+    `UPDATE turnos SET trabajo_id = ?, fecha = ?, hora_inicio = ?, duracion_min = ?, estado = ?, notas = ?,
+                       horas_reales = ?
       WHERE id = ?`,
-    [t.trabajo_id, t.fecha, t.hora_inicio, t.duracion_min, t.estado, t.notas, id]
+    [t.trabajo_id, t.fecha, t.hora_inicio, t.duracion_min, t.estado, t.notas, t.horas_reales, id]
   );
   if (resultado.affectedRows === 0) return res.status(404).json({ error: 'Turno no encontrado' });
   const [[turno]] = await pool.query('SELECT * FROM turnos WHERE id = ?', [id]);

@@ -55,11 +55,30 @@ router.get('/:id', async (req, res) => {
   );
   if (!trabajo) return res.status(404).json({ error: 'Trabajo no encontrado' });
 
-  const [turnos] = await pool.query(
-    'SELECT * FROM turnos WHERE trabajo_id = ? ORDER BY fecha, hora_inicio',
-    [id]
-  );
-  res.json({ ...trabajo, turnos });
+  const [[turnos], [materiales], [fotos]] = await Promise.all([
+    pool.query('SELECT * FROM turnos WHERE trabajo_id = ? ORDER BY fecha, hora_inicio', [id]),
+    pool.query('SELECT * FROM materiales WHERE trabajo_id = ? ORDER BY id', [id]),
+    pool.query('SELECT id, descripcion, creado_en FROM fotos WHERE trabajo_id = ? ORDER BY id', [id]),
+  ]);
+
+  // MySQL devuelve los DECIMAL como texto ("2.50"): se pasan a número
+  const num = (valor) => (valor === null ? null : Number(valor));
+  for (const tu of turnos) tu.horas_reales = num(tu.horas_reales);
+  for (const m of materiales) {
+    m.cantidad = num(m.cantidad);
+    m.precio_unitario = num(m.precio_unitario);
+  }
+
+  // Totales: horas de los turnos realizados y plata en materiales (solo los que tienen precio)
+  const horas_totales = turnos
+    .filter((tu) => tu.estado === 'realizado' && tu.horas_reales !== null)
+    .reduce((suma, tu) => suma + tu.horas_reales, 0);
+  const total_materiales = materiales
+    .filter((m) => m.precio_unitario !== null)
+    .reduce((suma, m) => suma + Math.round(m.cantidad * m.precio_unitario * 100), 0) / 100;
+  const materiales_sin_precio = materiales.filter((m) => m.precio_unitario === null).length;
+
+  res.json({ ...trabajo, turnos, materiales, fotos, horas_totales, total_materiales, materiales_sin_precio });
 });
 
 // POST /api/trabajos → crea un trabajo para un cliente

@@ -78,6 +78,7 @@ function dibujarTrabajos() {
           <h3 class="subtitulo">Turnos</h3>
           <div class="turnos-trabajo"><p class="suave">Cargando…</p></div>
           <div class="acciones">
+            <a class="btn btn-principal" href="trabajo.html?id=${t.id}">Materiales, horas y fotos ›</a>
             <button class="btn" data-accion="editar-trabajo" data-id="${t.id}">Editar trabajo</button>
           </div>
         </div>

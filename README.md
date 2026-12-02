@@ -11,16 +11,14 @@ Ver el [relevamiento con el usuario](docs/relevamiento.md): situación actual, n
 - [x] Estructura inicial del proyecto (servidor Express y conexión a MySQL)
 - [x] Relevamiento con el usuario
 - [x] Etapa 1: agenda de turnos (login, clientes, trabajos, turnos, confirmación por WhatsApp). Las vistas de día y semana se reemplazaron por un calendario del mes, a pedido del usuario
-- [ ] Etapa 2: historial de clientes y detalle de trabajos (materiales, horas, fotos)
-  - [x] Pantalla de clientes con buscador y ficha con el historial de trabajos
-  - [ ] Materiales, horas y fotos de cada trabajo
+- [x] Etapa 2: historial de clientes y detalle de trabajos (materiales, horas, fotos)
 - [ ] Etapa 3: presupuestos en PDF
 - [ ] Etapa 4: pagos, señas y saldos
 
 ## Cómo correrlo
 
 1. Instalar dependencias: `npm install`
-2. En MySQL Workbench, ejecutar `db/schema.sql` y después `db/datos-prueba.sql`
+2. En MySQL Workbench, ejecutar `db/schema.sql` y después `db/datos-prueba.sql`. Si ya tenías una base de una versión anterior, en lugar de recrearla podés ejecutar los archivos de `db/actualizaciones/`, que agregan lo nuevo sin borrar datos
 3. Copiar `.env.example` como `.env` y poner tu contraseña de MySQL
 4. Crear el usuario para ingresar: `npm run crear-usuario` (pide usuario, nombre y contraseña). Con un usuario que ya existe, le cambia la contraseña
 5. `npm run dev` y abrir http://localhost:3000. Los datos de prueba tienen turnos el 2, 3 y 4 de diciembre de 2026
@@ -39,9 +37,16 @@ Todas las rutas, salvo `/api/salud` y las de `/api/auth`, piden haber ingresado 
 | GET | `/api/clientes/:id` | Un cliente con su historial de trabajos |
 | POST / PUT | `/api/clientes` · `/api/clientes/:id` | Crea o modifica un cliente |
 | GET | `/api/trabajos?estado=&cliente_id=` | Lista trabajos, con filtros |
-| GET | `/api/trabajos/:id` | Un trabajo con su cliente y sus turnos |
+| GET | `/api/trabajos/:id` | Un trabajo con su cliente, turnos, materiales, fotos y totales (horas y plata en materiales) |
 | POST / PUT | `/api/trabajos` · `/api/trabajos/:id` | Crea o modifica un trabajo |
 | GET | `/api/turnos?desde=&hasta=` | La agenda entre dos fechas (sin fechas: hoy) |
-| POST / PUT | `/api/turnos` · `/api/turnos/:id` | Agenda, reprograma, completa o cancela un turno |
+| POST / PUT | `/api/turnos` · `/api/turnos/:id` | Agenda, reprograma, completa o cancela un turno. Al completarlo se guardan las `horas_reales` |
+| GET | `/api/materiales/frecuentes` | Materiales ya usados, con su última unidad y precio, para sugerir |
+| POST / PUT / DELETE | `/api/materiales` · `/api/materiales/:id` | Agrega, corrige o borra un material de un trabajo (el precio es opcional) |
+| POST | `/api/fotos?trabajo_id=&descripcion=` | Sube una foto (cuerpo: JPEG, hasta 3 MB). La app la achica antes de subirla |
+| GET | `/api/fotos/:id/imagen` | El archivo de una foto |
+| PUT / DELETE | `/api/fotos/:id` | Cambia la descripción o borra la foto |
 
 Un turno nuevo o reprogramado que se superpone con otro activo se rechaza con `409` y el detalle del turno en conflicto. Un turno tiene que terminar a las 00:00 como mucho: si un trabajo sigue al otro día, se cargan dos turnos.
+
+Las fotos se guardan en la carpeta `fotos/` (o en la que indique la variable `FOTOS_DIR`), que no se sube a git.

@@ -174,12 +174,13 @@ function htmlTarjeta(t, abierta) {
       </summary>
       <dl class="turno-detalle">
         <dt>Cliente</dt><dd><a href="cliente.html?id=${t.cliente_id}">${esc(t.cliente_nombre)} · ver ficha</a></dd>
-        <dt>Trabajo</dt><dd>${esc(t.titulo)}</dd>
+        <dt>Trabajo</dt><dd><a href="trabajo.html?id=${t.trabajo_id}">${esc(t.titulo)} · ver trabajo</a></dd>
         <dt>Horario</dt><dd>De ${hhmm(t.hora_inicio)} a ${hhmm(t.hora_fin)} (${formatoDuracion(t.duracion_min)})</dd>
         ${t.direccion ? `<dt>Dirección</dt><dd><a href="${linkMapa(t.direccion)}" target="_blank" rel="noopener">📍 ${esc(t.direccion)}</a></dd>` : ''}
         ${t.cliente_telefono ? `<dt>Teléfono</dt><dd>${esc(t.cliente_telefono)}</dd>` : ''}
         ${t.notas ? `<dt>Notas</dt><dd class="turno-notas">${esc(t.notas)}</dd>` : ''}
         <dt>Estado</dt><dd>${t.estado[0].toUpperCase() + t.estado.slice(1)}</dd>
+        ${t.estado === 'realizado' && t.horas_reales !== null ? `<dt>Trabajadas</dt><dd>${formatoHoras(t.horas_reales)}</dd>` : ''}
       </dl>
       <div class="acciones">
         ${activo && whatsapp ? `<a class="btn btn-whatsapp" href="${whatsapp}" target="_blank" rel="noopener">Confirmar por WhatsApp</a>` : ''}
@@ -194,7 +195,7 @@ function htmlTarjeta(t, abierta) {
 const buscarTurno = (id) => estado.turnos.find((t) => t.id === id);
 
 // Cambia el estado de un turno (realizado o cancelado) mandando el turno completo
-async function cambiarEstado(id, nuevoEstado) {
+async function cambiarEstado(id, nuevoEstado, horasReales = null) {
   const t = buscarTurno(id);
   await api(`/turnos/${id}`, {
     method: 'PUT',
@@ -205,6 +206,7 @@ async function cambiarEstado(id, nuevoEstado) {
       duracion_min: t.duracion_min,
       estado: nuevoEstado,
       notas: t.notas,
+      horas_reales: horasReales,
     },
   });
 }
@@ -215,16 +217,51 @@ $('#lista-turnos').addEventListener('click', async (evento) => {
   const id = Number(boton.dataset.id);
 
   if (boton.dataset.accion === 'editar') return abrirFormulario(buscarTurno(id));
+  if (boton.dataset.accion === 'realizado') return preguntarHoras(buscarTurno(id));
 
-  const nuevoEstado = boton.dataset.accion === 'realizado' ? 'realizado' : 'cancelado';
-  if (nuevoEstado === 'cancelado' && !confirm('¿Cancelar este turno?')) return;
+  if (!confirm('¿Cancelar este turno?')) return;
   boton.disabled = true;
   try {
-    await cambiarEstado(id, nuevoEstado);
-    avisar(nuevoEstado === 'realizado' ? 'Turno marcado como realizado' : 'Turno cancelado');
+    await cambiarEstado(id, 'cancelado');
+    avisar('Turno cancelado');
     await cargarMes();
   } catch (error) {
     avisar(error.message, true);
+    boton.disabled = false;
+  }
+});
+
+// ---------- Horas trabajadas al marcar realizado ----------
+
+const dialogoHoras = $('#dlg-horas');
+let turnoParaHoras = null;
+
+function preguntarHoras(turno) {
+  turnoParaHoras = turno;
+  $('#horas-turno').innerHTML = `<strong>${esc(turno.cliente_nombre)}</strong> · ${esc(turno.titulo)}<br>`
+    + `${diaYFecha(turno.fecha, true)}, de ${hhmm(turno.hora_inicio)} a ${hhmm(turno.hora_fin)}`;
+  // Viene con las horas estimadas (la duración del turno)
+  $('#h-horas').value = turno.duracion_min / 60;
+  $('#h-error').hidden = true;
+  dialogoHoras.showModal();
+  $('#h-horas').select();
+}
+
+$('#btn-cerrar-horas').addEventListener('click', () => dialogoHoras.close());
+
+$('#form-horas').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const boton = $('#btn-confirmar-horas');
+  boton.disabled = true;
+  try {
+    await cambiarEstado(turnoParaHoras.id, 'realizado', Number($('#h-horas').value));
+    dialogoHoras.close();
+    avisar('Turno marcado como realizado');
+    await cargarMes();
+  } catch (error) {
+    $('#h-error').textContent = error.message;
+    $('#h-error').hidden = false;
+  } finally {
     boton.disabled = false;
   }
 });
@@ -302,6 +339,7 @@ async function abrirFormulario(turno = null) {
     $('#f-hora').value = hhmm(turno.hora_inicio);
     $('#f-duracion').value = turno.duracion_min;
     $('#f-estado').value = turno.estado;
+    $('#f-horas').value = turno.horas_reales ?? turno.duracion_min / 60;
     $('#f-notas').value = turno.notas || '';
     $('#nuevo-cliente').hidden = true;
     $('#nuevo-trabajo').hidden = true;
@@ -317,8 +355,17 @@ async function abrirFormulario(turno = null) {
       mostrarError(`No se pudieron cargar los clientes: ${error.message}`);
     }
   }
+  actualizarCampoHoras(); // después de cargar el estado del turno
   dialogo.showModal();
 }
+
+// El campo de horas trabajadas aparece solo cuando el turno está (o se pasa a) realizado
+function actualizarCampoHoras() {
+  const visible = Boolean(estado.editando) && $('#f-estado').value === 'realizado';
+  $('#campo-horas').hidden = !visible;
+  $('#f-horas').required = visible;
+}
+$('#f-estado').addEventListener('change', actualizarCampoHoras);
 
 $('#btn-nuevo').addEventListener('click', () => abrirFormulario());
 $('#btn-cerrar').addEventListener('click', () => dialogo.close());
@@ -362,6 +409,7 @@ $('#form-turno').addEventListener('submit', async (evento) => {
       hora_inicio: $('#f-hora').value,
       duracion_min: Number($('#f-duracion').value),
       estado: t ? $('#f-estado').value : 'programado',
+      horas_reales: t && $('#f-estado').value === 'realizado' ? Number($('#f-horas').value) : null,
       notas: $('#f-notas').value,
     };
     await api(t ? `/turnos/${t.id}` : '/turnos', { method: t ? 'PUT' : 'POST', body: datos });

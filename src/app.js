@@ -7,6 +7,8 @@ const authRouter = require('./routes/auth');
 const clientesRouter = require('./routes/clientes');
 const trabajosRouter = require('./routes/trabajos');
 const turnosRouter = require('./routes/turnos');
+const materialesRouter = require('./routes/materiales');
+const fotosRouter = require('./routes/fotos');
 
 const app = express();
 app.use(express.json());
@@ -27,6 +29,8 @@ app.use('/api/auth', authRouter);
 app.use('/api/clientes', auth.requiereLogin, clientesRouter);
 app.use('/api/trabajos', auth.requiereLogin, trabajosRouter);
 app.use('/api/turnos', auth.requiereLogin, turnosRouter);
+app.use('/api/materiales', auth.requiereLogin, materialesRouter);
+app.use('/api/fotos', auth.requiereLogin, fotosRouter);
 
 // Para probar rápido que el servidor y la base andan
 app.get('/api/salud', async (req, res) => {
@@ -44,7 +48,11 @@ app.use('/api', (req, res) => {
 app.use((err, req, res, next) => {
   // Errores esperables: datos inválidos (validar.js) o un JSON mal escrito en el body
   if (err.status && err.status < 500) {
-    return res.status(err.status).json({ error: err.status === 400 && err.type === 'entity.parse.failed' ? 'El JSON enviado no es válido' : err.message });
+    const mensajes = {
+      'entity.parse.failed': 'El JSON enviado no es válido',
+      'entity.too.large': 'El archivo es demasiado grande',
+    };
+    return res.status(err.status).json({ error: mensajes[err.type] || err.message });
   }
   console.error(err);
   res.status(500).json({ error: 'Error interno del servidor' });

@@ -93,6 +93,9 @@
           <option value="cancelado">Cancelado</option>
         </select>
       </label>
+      <label id="campo-horas" hidden>Horas trabajadas
+        <input id="f-horas" type="number" min="0.25" max="24" step="0.25" inputmode="decimal">
+      </label>
       <label>Notas <textarea id="f-notas" rows="2" maxlength="2000" placeholder="Ej: llevar cable de 2,5 mm"></textarea></label>
 
       <p id="f-error" class="error" hidden></p>
@@ -100,6 +103,23 @@
       <div class="botones">
         <button type="button" id="btn-cerrar" class="btn">Cancelar</button>
         <button type="submit" id="btn-guardar" class="btn btn-principal">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Al marcar un turno como realizado: cuántas horas trabajó de verdad -->
+  <dialog id="dlg-horas">
+    <form id="form-horas" class="form-dialogo" method="dialog">
+      <h2>¿Cuántas horas trabajaste?</h2>
+      <p id="horas-turno" class="fijo"></p>
+      <label>Horas trabajadas
+        <input id="h-horas" type="number" min="0.25" max="24" step="0.25" inputmode="decimal" required>
+      </label>
+      <p class="suave">Viene con las horas que habías estimado. Si fueron otras, cambialas.</p>
+      <p id="h-error" class="error" hidden></p>
+      <div class="botones">
+        <button type="button" class="btn" id="btn-cerrar-horas">Cancelar</button>
+        <button type="submit" class="btn btn-principal" id="btn-confirmar-horas">✓ Marcar realizado</button>
       </div>
     </form>
   </dialog>

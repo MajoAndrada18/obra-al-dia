@@ -62,6 +62,32 @@ function formatoDuracion(minutos) {
 
 const hhmm = (hora) => hora.slice(0, 5);
 
+// ---------- Números ----------
+
+// "$ 17.000,50"
+const formatoPlata = (n) => Number(n).toLocaleString('es-AR', { style: 'currency', currency: 'ARS' });
+
+// "2,5" (hasta 2 decimales, con coma)
+const formatoNumero = (n) => Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+
+// "8 h" o "2,5 h"
+const formatoHoras = (h) => `${formatoNumero(h)} h`;
+
+// Lee un número escrito como se escribe en Argentina. Vacío → null; si no es un número → NaN.
+//   "2,5" → 2.5   "1.500" → 1500   "1.500,50" → 1500.5   "2.5" → 2.5
+function leerNumero(texto) {
+  let limpio = String(texto ?? '').trim().replace(/\s|\$/g, '');
+  if (limpio === '') return null;
+  if (limpio.includes(',')) {
+    // Con coma: la coma es el decimal y los puntos son de miles
+    limpio = limpio.replace(/\./g, '').replace(',', '.');
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(limpio)) {
+    // Solo puntos agrupando de a tres cifras ("1.500", "12.000.000"): son de miles
+    limpio = limpio.replace(/\./g, '');
+  }
+  return /^-?\d+(\.\d+)?$/.test(limpio) ? Number(limpio) : NaN;
+}
+
 // ---------- Utilidades ----------
 
 // Evita que un texto cargado por el usuario se interprete como HTML

@@ -64,9 +64,34 @@ CREATE TABLE turnos (
   -- hora_fin se calcula sola a partir del inicio y la duración
   hora_fin      TIME AS (ADDTIME(hora_inicio, SEC_TO_TIME(duracion_min * 60))) STORED,
   estado        ENUM('programado', 'realizado', 'cancelado') NOT NULL DEFAULT 'programado',
+  horas_reales  DECIMAL(4,2),           -- las que trabajó de verdad; se cargan al marcarlo realizado
   notas         TEXT,
   creado_en     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (trabajo_id) REFERENCES trabajos(id),
   CHECK (duracion_min BETWEEN 30 AND 720),
   INDEX idx_turnos_fecha (fecha, estado)
+);
+
+-- Materiales usados en cada trabajo. El precio es opcional: se puede completar después.
+CREATE TABLE materiales (
+  id               INT AUTO_INCREMENT PRIMARY KEY,
+  trabajo_id       INT           NOT NULL,
+  nombre           VARCHAR(120)  NOT NULL,   -- ej: "Cable 2,5 mm"
+  cantidad         DECIMAL(10,2) NOT NULL,
+  unidad           VARCHAR(20),              -- ej: "m", "u", "rollo"
+  precio_unitario  DECIMAL(12,2),
+  creado_en        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (trabajo_id) REFERENCES trabajos(id) ON DELETE CASCADE,
+  INDEX idx_materiales_nombre (nombre)       -- para sugerir los materiales frecuentes
+);
+
+-- Fotos de cada trabajo. El archivo se guarda en la carpeta fotos/ del servidor;
+-- acá queda solo su nombre.
+CREATE TABLE fotos (
+  id           INT AUTO_INCREMENT PRIMARY KEY,
+  trabajo_id   INT          NOT NULL,
+  archivo      VARCHAR(64)  NOT NULL UNIQUE,
+  descripcion  VARCHAR(150),
+  creado_en    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (trabajo_id) REFERENCES trabajos(id) ON DELETE CASCADE
 );
