@@ -48,6 +48,7 @@ CREATE TABLE trabajos (
   descripcion  TEXT,
   direccion    VARCHAR(150),
   estado       ENUM('pendiente', 'en_curso', 'terminado', 'cancelado') NOT NULL DEFAULT 'pendiente',
+  monto_manual DECIMAL(12,2),           -- lo que se cobra cuando no hay presupuesto aceptado (ej: un arreglo chico)
   creado_en    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (cliente_id) REFERENCES clientes(id),
   INDEX idx_trabajos_estado (estado)
@@ -109,6 +110,7 @@ CREATE TABLE configuracion (
   forma_pago_defecto  VARCHAR(500),
   notas_defecto       VARCHAR(1000),
   cobra_iva           BOOLEAN      NOT NULL DEFAULT FALSE,  -- monotributista: sin IVA
+  ultimo_recibo       INT          NOT NULL DEFAULT 0,      -- solo avanza: un recibo borrado no deja reutilizar su número
   CHECK (id = 1)
 );
 INSERT INTO configuracion (id, validez_dias, forma_pago_defecto)
@@ -151,4 +153,30 @@ CREATE TABLE presupuesto_items (
   orden            SMALLINT      NOT NULL DEFAULT 0,
   FOREIGN KEY (presupuesto_id) REFERENCES presupuestos(id) ON DELETE CASCADE,
   INDEX idx_items_descripcion (descripcion)  -- para sugerir la mano de obra frecuente
+);
+
+-- Adicionales que surgen durante la obra ("ya que estás, poneme dos tomas más").
+-- Se suman a lo que el cliente debe por el trabajo.
+CREATE TABLE adicionales (
+  id           INT AUTO_INCREMENT PRIMARY KEY,
+  trabajo_id   INT           NOT NULL,
+  descripcion  VARCHAR(200)  NOT NULL,
+  monto        DECIMAL(12,2) NOT NULL,
+  fecha        DATE          NOT NULL,
+  creado_en    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (trabajo_id) REFERENCES trabajos(id) ON DELETE CASCADE
+);
+
+-- Pagos de los clientes. Cada uno tiene su número de recibo.
+CREATE TABLE pagos (
+  id             INT AUTO_INCREMENT PRIMARY KEY,
+  trabajo_id     INT           NOT NULL,
+  numero_recibo  INT           NOT NULL UNIQUE,
+  fecha          DATE          NOT NULL,
+  monto          DECIMAL(12,2) NOT NULL,
+  medio          ENUM('efectivo', 'transferencia', 'mercado_pago', 'otro') NOT NULL,
+  nota           VARCHAR(300),
+  creado_en      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (trabajo_id) REFERENCES trabajos(id),
+  INDEX idx_pagos_trabajo (trabajo_id, fecha)
 );

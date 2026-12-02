@@ -15,7 +15,7 @@ async function leerConfiguracion() {
 
 // GET /api/configuracion
 router.get('/', async (req, res) => {
-  const { logo_archivo, ...config } = await leerConfiguracion();
+  const { logo_archivo, ultimo_recibo, ...config } = await leerConfiguracion();
   res.json(config);
 });
 
@@ -44,7 +44,7 @@ router.put('/', async (req, res) => {
     [datos.nombre, datos.telefono, datos.email, datos.matricula, datos.cuit,
       datos.validez_dias, datos.forma_pago_defecto, datos.notas_defecto, datos.cobra_iva]
   );
-  const { logo_archivo, ...config } = await leerConfiguracion();
+  const { logo_archivo, ultimo_recibo, ...config } = await leerConfiguracion();
   res.json(config);
 });
 

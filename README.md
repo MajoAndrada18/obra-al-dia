@@ -2,7 +2,7 @@
 
 Sistema de gestión para electricistas que trabajan por su cuenta: agenda de turnos, trabajos e historial por cliente, presupuestos y pagos. Se desarrolla junto a un electricista real, que es su primer usuario.
 
-**Stack:** Node.js · Express · MySQL · PDFKit (PDF de los presupuestos)
+**Stack:** Node.js · Express · MySQL · PDFKit (PDF de presupuestos y recibos)
 
 Ver el [relevamiento con el usuario](docs/relevamiento.md): situación actual, necesidades y decisiones de diseño.
 
@@ -13,7 +13,7 @@ Ver el [relevamiento con el usuario](docs/relevamiento.md): situación actual, n
 - [x] Etapa 1: agenda de turnos (login, clientes, trabajos, turnos, confirmación por WhatsApp). Las vistas de día y semana se reemplazaron por un calendario del mes, a pedido del usuario
 - [x] Etapa 2: historial de clientes y detalle de trabajos (materiales, horas, fotos)
 - [x] Etapa 3: presupuestos en PDF
-- [ ] Etapa 4: pagos, señas y saldos
+- [x] Etapa 4: pagos, señas y saldos
 
 ## Cómo correrlo
 
@@ -55,6 +55,12 @@ Todas las rutas, salvo `/api/salud` y las de `/api/auth`, piden haber ingresado 
 | PUT | `/api/presupuestos/:id/estado` | Pasa a enviado, aceptado o rechazado ("vencido" se calcula solo) |
 | POST | `/api/presupuestos/:id/version` | Copia un presupuesto enviado como versión nueva, para hacerle cambios |
 | GET | `/api/presupuestos/:id/pdf` | El PDF (`?descargar=1` para bajarlo) |
+| GET | `/api/cobros/deudas` | Lo que te deben: trabajos con saldo pendiente, primero los más antiguos |
+| GET | `/api/cobros/trabajo/:id` | La cuenta de un trabajo: total a cobrar, pagado, saldo, adicionales y pagos |
+| PUT | `/api/cobros/trabajo/:id/monto` | Monto a cobrar cuando no hay presupuesto aceptado |
+| POST / DELETE | `/api/cobros/adicionales` · `/api/cobros/adicionales/:id` | Agrega o borra un adicional del trabajo |
+| POST / DELETE | `/api/cobros/pagos` · `/api/cobros/pagos/:id` | Registra o borra un pago (el número de recibo nunca se reutiliza) |
+| GET | `/api/cobros/pagos/:id/recibo` | El recibo en PDF (`?descargar=1` para bajarlo) |
 
 Un turno nuevo o reprogramado que se superpone con otro activo se rechaza con `409` y el detalle del turno en conflicto. Un turno tiene que terminar a las 00:00 como mucho: si un trabajo sigue al otro día, se cargan dos turnos.
 

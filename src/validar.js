@@ -30,13 +30,26 @@ function entero(valor, campo, { requerido = false, min, max } = {}) {
   return numero;
 }
 
-// Número con hasta 2 decimales (cantidades, precios, horas). Acepta coma o punto: "2,5" o "2.5".
+// Pasa un número escrito como en Argentina a formato de JavaScript (igual que leerNumero en comun.js):
+//   "2,5" → "2.5"   "1.500" → "1500"   "1.500,50" → "1500.50"   "2.5" → "2.5"
+function normalizarNumero(texto) {
+  let limpio = texto.trim().replace(/\s|\$/g, '');
+  if (limpio.includes(',')) {
+    limpio = limpio.replace(/\./g, '').replace(',', '.'); // con coma: la coma es el decimal
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(limpio)) {
+    limpio = limpio.replace(/\./g, ''); // solo puntos agrupando de a tres cifras: son de miles
+  }
+  return limpio;
+}
+
+// Número con hasta 2 decimales (cantidades, precios, horas, montos).
+// Si viene como texto, se lee como se escribe en Argentina ("1.500,50").
 function decimal(valor, campo, { requerido = false, min, max } = {}) {
   if (valor === undefined || valor === null || String(valor).trim() === '') {
     if (requerido) throw new ErrorValidacion(`El campo "${campo}" es obligatorio`);
     return null;
   }
-  const numero = Number(String(valor).trim().replace(',', '.'));
+  const numero = typeof valor === 'number' ? valor : Number(normalizarNumero(String(valor)));
   if (!Number.isFinite(numero)) throw new ErrorValidacion(`El campo "${campo}" tiene que ser un número`);
   // Se compara con un margen chico porque, por ejemplo, 0.1 * 100 da 10.000000000000002
   if (Math.abs(numero * 100 - Math.round(numero * 100)) > 1e-6) {

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cobros · Obra al día</title>
+  <link rel="stylesheet" href="estilos.css">
+  <!-- Aplica el tema elegido antes de dibujar la página (ver comun.js) -->
+  <script>if (localStorage.getItem('tema') === 'electrico') document.documentElement.classList.add('tema-electrico');</script>
+</head>
+<body>
+  <header class="barra">
+    <h1>Obra al día</h1>
+    <nav class="menu">
+      <a href="/">Agenda</a>
+      <a href="clientes.html">Clientes</a>
+      <a href="cobros.html" aria-current="page">Cobros</a>
+      <a href="configuracion.html">Ajustes</a>
+    </nav>
+    <div class="barra-derecha">
+      <button id="btn-salir" class="btn-salir" title="Cerrar sesión">Salir</button>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <section id="total-adeudado" class="total-adeudado" aria-live="polite">
+      <span class="suave">Cargando…</span>
+    </section>
+    <section>
+      <h2 class="titulo-seccion">Trabajos con saldo pendiente</h2>
+      <p class="suave nota-orden">Primero los que deben hace más tiempo.</p>
+      <div id="lista-deudas"></div>
+    </section>
+    <section id="seccion-favor" hidden>
+      <h2 class="titulo-seccion">Saldos a favor del cliente</h2>
+      <p class="suave nota-orden">Pagaron de más: revisá si hay que devolver o descontar en otro trabajo.</p>
+      <div id="lista-favor"></div>
+    </section>
+  </main>
+
+  <div id="aviso" class="aviso" hidden></div>
+
+  <script src="comun.js"></script>
+  <script src="cobros.js"></script>
+</body>
+</html>

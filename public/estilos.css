@@ -789,3 +789,49 @@ body.modo-lectura .editable-solo { display: none; }
 }
 .logo-vista img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .logo-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- Cobros ---------- */
+
+.seccion-cobros { display: grid; gap: 10px; }
+.subtitulo-seccion { margin: 6px 0 0; font-size: 1rem; }
+.cuenta { display: grid; gap: 6px; }
+.cuenta a { color: var(--principal); }
+.total-separado { border-top: 1px solid var(--borde); padding-top: 8px; margin-top: 2px; }
+.saldo-cero { background: var(--ok); color: #fff; }
+.saldo-favor { background: var(--pendiente); color: #1f2328; }
+
+.monto-manual label { color: var(--texto); }
+.monto-manual-fila { display: flex; gap: 8px; }
+.monto-manual-fila input { max-width: 200px; }
+
+/* El pago recién cargado se resalta, para que se vea el botón del recibo */
+.material.resaltado { background: var(--principal-claro); border-radius: 8px; padding-left: 8px; padding-right: 8px; }
+
+/* Pantalla Cobros */
+.total-adeudado {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  text-align: center;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-top: 5px solid var(--principal);
+  border-radius: var(--radio);
+  padding: 18px 14px;
+}
+.total-adeudado-texto { color: var(--suave); font-size: 1rem; }
+.total-adeudado-valor { font-size: 2rem; font-weight: 800; color: var(--principal); font-variant-numeric: tabular-nums; }
+.saldo-cero-texto { color: var(--ok); font-size: 1.4rem; }
+.nota-orden { margin: -4px 0 8px; font-size: .9rem; }
+
+.fila-deuda { grid-template-columns: 1fr auto; }
+.fila-deuda > span:not(.fila-saldo) { grid-column: 1; }
+.fila-saldo {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  align-self: center;
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.saldo-favor-texto { color: var(--pendiente-texto); }

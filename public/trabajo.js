@@ -27,7 +27,7 @@ async function cargarTrabajo() {
   document.title = `${t.titulo} · Obra al día`;
   $('#volver').href = `cliente.html?id=${t.cliente_id}`;
   $('#volver').textContent = `‹ ${t.cliente_nombre}`;
-  for (const id of ['#resumen', '#seccion-presupuestos', '#seccion-turnos', '#seccion-materiales', '#seccion-fotos']) $(id).hidden = false;
+  for (const id of ['#resumen', '#seccion-presupuestos', '#seccion-cobros', '#seccion-turnos', '#seccion-materiales', '#seccion-fotos']) $(id).hidden = false;
 
   dibujarFicha();
   dibujarResumen();
@@ -35,6 +35,7 @@ async function cargarTrabajo() {
   dibujarMateriales();
   dibujarFotos();
   cargarPresupuestos();
+  cargarCobros();
 }
 
 async function cargarFrecuentes() {
@@ -133,6 +134,207 @@ $('#btn-nuevo-presupuesto').addEventListener('click', async (evento) => {
     location.href = `presupuesto.html?id=${p.id}`;
   } catch (error) {
     avisar(error.message, true);
+    boton.disabled = false;
+  }
+});
+
+// ---------- Cobros ----------
+
+let cuenta = null; // la cuenta del trabajo: total, pagado, saldo, adicionales y pagos
+let pagoRecienCargado = null; // para resaltar su botón de recibo
+
+async function cargarCobros() {
+  try {
+    cuenta = await api(`/cobros/trabajo/${trabajoId}`);
+  } catch (error) {
+    $('#cuenta').innerHTML = `<p class="error">${esc(error.message)}</p>`;
+    return;
+  }
+  dibujarCuenta();
+  dibujarAdicionales();
+  dibujarPagos();
+}
+
+const numeroRecibo = (pago) => String(pago.numero_recibo).padStart(4, '0');
+
+function dibujarCuenta() {
+  const c = cuenta;
+  // De dónde sale lo que se cobra: los presupuestos aceptados o, si no hay, un monto a mano
+  const origen = c.presupuestos.length
+    ? c.presupuestos.map((p) => `
+        <div class="total-fila">
+          <span><a href="presupuesto.html?id=${p.id}">Presupuesto ${numeroPresupuesto(p)}</a> aceptado</span>
+          <span>${formatoPlata(p.total)}</span>
+        </div>`).join('')
+    : `
+      <form id="form-monto" class="monto-manual">
+        <label>Sin presupuesto aceptado. Monto a cobrar:
+          <span class="monto-manual-fila">
+            <input id="monto-manual" inputmode="decimal" value="${c.monto_manual === null ? '' : formatoNumero(c.monto_manual)}" placeholder="Ej: 25.000">
+            <button class="btn">Guardar</button>
+          </span>
+        </label>
+      </form>`;
+
+  let saldo = '';
+  if (c.saldo > 0) {
+    saldo = `<div class="total-fila total-final"><span>Saldo pendiente</span><span>${formatoPlata(c.saldo)}</span></div>`;
+  } else if (c.saldo < 0) {
+    saldo = `<div class="total-fila total-final saldo-favor"><span>Saldo a favor del cliente</span><span>${formatoPlata(-c.saldo)}</span></div>`;
+  } else if (c.total > 0) {
+    saldo = '<div class="total-fila total-final saldo-cero"><span>Pagado en su totalidad ✓</span><span></span></div>';
+  }
+
+  $('#cuenta').innerHTML = `
+    ${origen}
+    ${c.adicionales ? `<div class="total-fila"><span>Adicionales</span><span>${formatoPlata(c.adicionales)}</span></div>` : ''}
+    <div class="total-fila total-separado"><strong>Total a cobrar</strong><strong>${formatoPlata(c.total)}</strong></div>
+    <div class="total-fila"><span>Pagado</span><span>${formatoPlata(c.pagado)}</span></div>
+    ${saldo}`;
+
+  $('#form-monto')?.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    const monto = leerNumero($('#monto-manual').value);
+    if (Number.isNaN(monto)) return avisar('El monto tiene que ser un número (ej: 25.000)', true);
+    try {
+      await api(`/cobros/trabajo/${trabajoId}/monto`, { method: 'PUT', body: { monto_manual: monto } });
+      avisar('Monto a cobrar guardado');
+      await cargarCobros();
+    } catch (error) {
+      avisar(error.message, true);
+    }
+  });
+}
+
+function dibujarAdicionales() {
+  const lista = cuenta.lista_adicionales;
+  $('#lista-adicionales').innerHTML = lista.length
+    ? `<ul class="materiales caja">${lista.map((a) => `
+        <li class="material">
+          <div class="material-texto"><strong>${esc(a.descripcion)}</strong><span class="suave">${fechaCorta(a.fecha)}</span></div>
+          <div class="material-total">${formatoPlata(a.monto)}</div>
+          <div class="material-botones">
+            <button class="btn btn-chico btn-peligro" data-borrar-adicional="${a.id}" aria-label="Borrar adicional">✕</button>
+          </div>
+        </li>`).join('')}</ul>`
+    : '<p class="suave">Sin adicionales.</p>';
+}
+
+function dibujarPagos() {
+  const pagos = cuenta.pagos;
+  $('#lista-pagos').innerHTML = pagos.length
+    ? `<ul class="materiales caja">${pagos.map((pg) => `
+        <li class="material ${pg.id === pagoRecienCargado ? 'resaltado' : ''}">
+          <div class="material-texto">
+            <strong>${formatoPlata(pg.monto)} · ${MEDIOS_PAGO[pg.medio]}</strong>
+            <span class="suave">${fechaCorta(pg.fecha)} · Recibo N° ${numeroRecibo(pg)}</span>
+            ${pg.nota ? `<span class="suave">${esc(pg.nota)}</span>` : ''}
+          </div>
+          <div class="material-botones">
+            <button class="btn btn-chico ${pg.id === pagoRecienCargado ? 'btn-principal' : ''}" data-recibo="${pg.id}">${puedeCompartirArchivos ? '📤' : '⬇'} Recibo</button>
+            <button class="btn btn-chico btn-peligro" data-borrar-pago="${pg.id}" aria-label="Borrar pago">✕</button>
+          </div>
+        </li>`).join('')}</ul>`
+    : '<p class="suave">Todavía no hay pagos.</p>';
+}
+
+// ---------- Formularios de adicional y de pago ----------
+
+function abrirForm(id) {
+  const form = $(`#${id}`);
+  form.reset();
+  form.querySelector('.error').hidden = true;
+  form.hidden = false;
+  form.querySelector('input').focus();
+}
+
+function errorDeForm(id, mensaje) {
+  const error = $(`#${id} .error`);
+  error.textContent = mensaje;
+  error.hidden = false;
+}
+
+document.querySelectorAll('[data-cerrar-form]').forEach((boton) => {
+  boton.addEventListener('click', () => { $(`#${boton.dataset.cerrarForm}`).hidden = true; });
+});
+
+$('#btn-adicional').addEventListener('click', () => {
+  abrirForm('form-adicional');
+  $('#a-fecha').value = hoy();
+});
+
+$('#btn-pago').addEventListener('click', () => {
+  abrirForm('form-pago');
+  $('#pg-fecha').value = hoy();
+  // Viene con el saldo pendiente, que es lo más común; se cambia si paga una parte
+  if (cuenta?.saldo > 0) $('#pg-monto').value = formatoNumero(cuenta.saldo);
+  $('#pg-monto').select();
+});
+
+$('#form-adicional').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const monto = leerNumero($('#a-monto').value);
+  if (monto === null || Number.isNaN(monto)) return errorDeForm('form-adicional', 'El monto tiene que ser un número (ej: 30.000)');
+  try {
+    await api('/cobros/adicionales', {
+      method: 'POST',
+      body: { trabajo_id: trabajoId, descripcion: $('#a-descripcion').value, monto, fecha: $('#a-fecha').value },
+    });
+    $('#form-adicional').hidden = true;
+    avisar('Adicional agregado');
+    await cargarCobros();
+  } catch (error) {
+    errorDeForm('form-adicional', error.message);
+  }
+});
+
+$('#form-pago').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const monto = leerNumero($('#pg-monto').value);
+  if (monto === null || Number.isNaN(monto)) return errorDeForm('form-pago', 'El monto tiene que ser un número (ej: 150.000)');
+  const saldo = Math.max(cuenta?.saldo || 0, 0);
+  if (cuenta && monto > saldo + 0.001
+      && !confirm(`El pago (${formatoPlata(monto)}) es mayor que el saldo pendiente (${formatoPlata(saldo)}). ¿Registrarlo igual?`)) {
+    return;
+  }
+  try {
+    const pago = await api('/cobros/pagos', {
+      method: 'POST',
+      body: { trabajo_id: trabajoId, fecha: $('#pg-fecha').value, monto, medio: $('#pg-medio').value, nota: $('#pg-nota').value },
+    });
+    $('#form-pago').hidden = true;
+    pagoRecienCargado = pago.id;
+    avisar(`Pago registrado (recibo N° ${numeroRecibo(pago)}). Tocá "Recibo" para mandárselo.`);
+    await cargarCobros();
+  } catch (error) {
+    errorDeForm('form-pago', error.message);
+  }
+});
+
+// Botones de las listas: recibo, borrar pago y borrar adicional
+$('#seccion-cobros').addEventListener('click', async (evento) => {
+  const boton = evento.target.closest('button[data-recibo], button[data-borrar-pago], button[data-borrar-adicional]');
+  if (!boton) return;
+  boton.disabled = true;
+  try {
+    if (boton.dataset.recibo) {
+      const resultado = await compartirPDF(`/api/cobros/pagos/${boton.dataset.recibo}/recibo`);
+      if (resultado === 'descargado') avisar('Recibo descargado');
+    } else if (boton.dataset.borrarPago) {
+      const pago = cuenta.pagos.find((pg) => pg.id === Number(boton.dataset.borrarPago));
+      if (!confirm(`¿Borrar el pago de ${formatoPlata(pago.monto)} del ${fechaCorta(pago.fecha)}? El recibo N° ${numeroRecibo(pago)} queda anulado.`)) return;
+      await api(`/cobros/pagos/${pago.id}`, { method: 'DELETE' });
+      avisar('Pago borrado');
+      await cargarCobros();
+    } else {
+      if (!confirm('¿Borrar este adicional?')) return;
+      await api(`/cobros/adicionales/${boton.dataset.borrarAdicional}`, { method: 'DELETE' });
+      avisar('Adicional borrado');
+      await cargarCobros();
+    }
+  } catch (error) {
+    avisar(error.message, true);
+  } finally {
     boton.disabled = false;
   }
 });

@@ -9,16 +9,37 @@ const estado = {
   cond: {},           // fecha, validez, descuento y textos mientras se editan
   cambios: false,     // hay cambios sin guardar
   frecuentes: { material: [], mano_obra: [] },
-  pdfParaCompartir: null,
 };
 
 const esBorrador = () => estado.p?.estado === 'borrador';
-const TITULOS = { material: 'material', mano_obra: 'mano de obra' };
 
-// ¿El navegador puede mandar archivos al menú de compartir? (celulares sí; la mayoría de las compus no)
-const puedeCompartirArchivos = Boolean(
-  navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] })
-);
+// Unidades de la mano de obra: se elige de una lista, para que estén todas a la vista
+const UNIDADES_MANO_OBRA = [
+  ['u', 'unidad (u)'],
+  ['hora', 'hora'],
+  ['jornada', 'jornada'],
+  ['boca', 'boca'],
+  ['m', 'metro (m)'],
+  ['global', 'global'],
+];
+
+// El selector de unidad de un renglón de mano de obra. Si el renglón trae una unidad
+// que no está en la lista (por ejemplo "h", de un presupuesto viejo), se agrega como opción.
+function selectorUnidad(valor) {
+  const opciones = [...UNIDADES_MANO_OBRA];
+  if (valor && !opciones.some(([v]) => v === valor)) opciones.push([valor, valor]);
+  return `<select data-campo="unidad">${opciones
+    .map(([v, texto]) => `<option value="${esc(v)}" ${v === valor ? 'selected' : ''}>${esc(texto)}</option>`).join('')}</select>`;
+}
+
+// Pone un valor en un campo; si es un selector y no tiene esa opción, la agrega
+function ponerValor(campo, valor) {
+  if (campo.tagName === 'SELECT' && valor && ![...campo.options].some((o) => o.value === valor)) {
+    campo.add(new Option(valor, valor));
+  }
+  campo.value = valor;
+}
+const TITULOS = { material: 'material', mano_obra: 'mano de obra' };
 
 // ---------- Carga ----------
 
@@ -189,7 +210,9 @@ function dibujarItems(tipo) {
              list="frecuentes-${tipo}" maxlength="200" placeholder="Descripción" aria-label="Descripción">
       <div class="item-numeros">
         <label>Cantidad <input data-campo="cantidad" value="${esc(item.cantidad)}" inputmode="decimal"></label>
-        <label>Unidad <input data-campo="unidad" value="${esc(item.unidad)}" list="unidades" maxlength="20"></label>
+        <label>Unidad ${tipo === 'mano_obra'
+          ? selectorUnidad(item.unidad)
+          : `<input data-campo="unidad" value="${esc(item.unidad)}" list="unidades" maxlength="20" placeholder="m, u, rollo…">`}</label>
         <label>Precio unit. <input data-campo="precio" value="${esc(item.precio)}" inputmode="decimal" placeholder="$"></label>
       </div>
       <div class="item-pie">
@@ -228,7 +251,7 @@ for (const tipo of ['material', 'mano_obra']) {
     if (!frecuente) return;
     if (!item.unidad && frecuente.unidad) item.unidad = frecuente.unidad;
     if (!item.precio && frecuente.precio_unitario !== null) item.precio = formatoNumero(frecuente.precio_unitario);
-    fila.querySelector('[data-campo="unidad"]').value = item.unidad;
+    ponerValor(fila.querySelector('[data-campo="unidad"]'), item.unidad);
     fila.querySelector('[data-campo="precio"]').value = item.precio;
     fila.querySelector('.item-subtotal').innerHTML = textoSubtotal(item);
     marcarCambios();
@@ -418,28 +441,6 @@ async function verPDF() {
   }
 }
 
-async function obtenerPDF() {
-  const respuesta = await fetch(urlPDF());
-  if (respuesta.status === 401) {
-    location.replace('/login.html');
-    throw new Error('Tenés que ingresar de nuevo');
-  }
-  if (!respuesta.ok) throw new Error('No se pudo generar el PDF');
-  const nombre = /filename="([^"]+)"/.exec(respuesta.headers.get('Content-Disposition') || '')?.[1] || 'Presupuesto.pdf';
-  return new File([await respuesta.blob()], nombre, { type: 'application/pdf' });
-}
-
-function descargar(archivo) {
-  const url = URL.createObjectURL(archivo);
-  const enlace = document.createElement('a');
-  enlace.href = url;
-  enlace.download = archivo.name;
-  document.body.append(enlace);
-  enlace.click();
-  enlace.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
-}
-
 async function compartir() {
   if (esBorrador()) {
     const p = await guardar();
@@ -447,42 +448,13 @@ async function compartir() {
     const faltan = p.totales.items_sin_precio;
     if (faltan) throw new Error(`Falta el precio en ${faltan} renglón${faltan > 1 ? 'es' : ''}`);
   }
-  const archivo = await obtenerPDF();
-
-  if (!puedeCompartirArchivos) {
-    descargar(archivo);
-    if (esBorrador() && confirm('PDF descargado. ¿Se lo vas a mandar ahora al cliente? Si es así, lo marcamos como "Enviado".')) {
-      await marcarEnviado();
-    }
-    return;
-  }
-
-  try {
-    await navigator.share({ files: [archivo], title: archivo.name });
+  const resultado = await compartirPDF(urlPDF());
+  if (resultado === 'compartido') await marcarEnviado();
+  if (resultado === 'descargado' && esBorrador()
+      && confirm('PDF descargado. ¿Se lo vas a mandar ahora al cliente? Si es así, lo marcamos como "Enviado".')) {
     await marcarEnviado();
-  } catch (error) {
-    if (error.name === 'AbortError') return; // cerró el menú de compartir sin elegir nada
-    if (error.name === 'NotAllowedError') {
-      // Algunos celulares solo dejan compartir justo después de tocar un botón, y armar el PDF tardó.
-      // Se ofrece un segundo botón que comparte al instante.
-      estado.pdfParaCompartir = archivo;
-      $('#dlg-compartir').showModal();
-      return;
-    }
-    descargar(archivo); // cualquier otro problema: al menos que lo tenga descargado
   }
 }
-
-$('#btn-compartir-ahora').addEventListener('click', async () => {
-  $('#dlg-compartir').close();
-  try {
-    await navigator.share({ files: [estado.pdfParaCompartir], title: estado.pdfParaCompartir.name });
-    await marcarEnviado();
-  } catch (error) {
-    if (error.name !== 'AbortError') avisar(error.message, true);
-  }
-});
-$('#btn-cerrar-compartir').addEventListener('click', () => $('#dlg-compartir').close());
 
 async function marcarEnviado() {
   if (!esBorrador()) return; // ya estaba enviado: compartirlo de nuevo no cambia nada

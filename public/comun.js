@@ -169,6 +169,98 @@ const ESTADOS_TRABAJO = {
   cancelado: 'Cancelado',
 };
 
+const MEDIOS_PAGO = {
+  efectivo: 'Efectivo',
+  transferencia: 'Transferencia',
+  mercado_pago: 'Mercado Pago',
+  otro: 'Otro',
+};
+
+// ---------- Compartir PDF (presupuestos y recibos) ----------
+
+// ¿El navegador puede mandar archivos al menú de compartir? (celulares sí; la mayoría de las compus no)
+const puedeCompartirArchivos = Boolean(
+  navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] })
+);
+
+async function obtenerPDF(url) {
+  const respuesta = await fetch(url);
+  if (respuesta.status === 401) {
+    location.replace('/login.html');
+    throw new Error('Tenés que ingresar de nuevo');
+  }
+  if (!respuesta.ok) throw new Error('No se pudo generar el PDF');
+  const nombre = /filename="([^"]+)"/.exec(respuesta.headers.get('Content-Disposition') || '')?.[1] || 'documento.pdf';
+  return new File([await respuesta.blob()], nombre, { type: 'application/pdf' });
+}
+
+function descargarArchivo(archivo) {
+  const url = URL.createObjectURL(archivo);
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = archivo.name;
+  document.body.append(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+// Algunos celulares (sobre todo iPhone) solo dejan compartir justo después de tocar un botón,
+// y armar el PDF tarda un poco. En ese caso se muestra una ventanita con un segundo botón que comparte al instante.
+function compartirConSegundoToque(archivo) {
+  return new Promise((resolver) => {
+    const dialogo = document.createElement('dialog');
+    dialogo.innerHTML = `
+      <div class="form-dialogo">
+        <h2>El PDF está listo</h2>
+        <p>Tocá el botón para elegir WhatsApp y el contacto.</p>
+        <div class="botones">
+          <button type="button" class="btn" data-cancelar>Cancelar</button>
+          <button type="button" class="btn btn-principal" data-compartir>Compartir PDF</button>
+        </div>
+      </div>`;
+    document.body.append(dialogo);
+    let resultado = 'cancelado';
+    dialogo.addEventListener('close', () => {
+      dialogo.remove();
+      resolver(resultado);
+    });
+    dialogo.querySelector('[data-cancelar]').addEventListener('click', () => dialogo.close());
+    dialogo.querySelector('[data-compartir]').addEventListener('click', async () => {
+      try {
+        await navigator.share({ files: [archivo], title: archivo.name });
+        resultado = 'compartido';
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          descargarArchivo(archivo);
+          resultado = 'descargado';
+        }
+      }
+      dialogo.close();
+    });
+    dialogo.showModal();
+  });
+}
+
+// Comparte un PDF por el menú del celular, o lo descarga en la compu.
+// Devuelve 'compartido', 'descargado' o 'cancelado'.
+async function compartirPDF(url) {
+  const archivo = await obtenerPDF(url);
+  if (!puedeCompartirArchivos) {
+    descargarArchivo(archivo);
+    return 'descargado';
+  }
+  try {
+    await navigator.share({ files: [archivo], title: archivo.name });
+    return 'compartido';
+  } catch (error) {
+    if (error.name === 'AbortError') return 'cancelado'; // cerró el menú sin elegir nada
+    if (error.name === 'NotAllowedError') return compartirConSegundoToque(archivo);
+    descargarArchivo(archivo); // cualquier otro problema: al menos que lo tenga descargado
+    return 'descargado';
+  }
+}
+
 // ---------- WhatsApp, teléfono y mapa ----------
 
 // Arma el número para WhatsApp de un teléfono argentino.

@@ -14,6 +14,7 @@
     <nav class="menu">
       <a href="/">Agenda</a>
       <a href="clientes.html" aria-current="page">Clientes</a>
+      <a href="cobros.html">Cobros</a>
       <a href="configuracion.html">Ajustes</a>
     </nav>
     <div class="barra-derecha">
@@ -46,7 +47,7 @@
         <h2 class="titulo-seccion">Mano de obra</h2>
         <button type="button" class="btn editable-solo" data-agregar="mano_obra">+ Agregar mano de obra</button>
       </div>
-      <p class="suave editable-solo">Por boca, por hora o un monto global: poné la cantidad y la unidad que corresponda (ej: 6 "boca", 8 "h" o 1 "u").</p>
+      <p class="suave editable-solo">Por boca, por hora o un monto global: poné la cantidad y elegí la unidad (ej: 6 bocas, 8 horas o 1 global).</p>
       <div id="items-mano_obra" class="caja items"></div>
     </section>
 
@@ -60,26 +61,13 @@
   <datalist id="frecuentes-material"></datalist>
   <datalist id="frecuentes-mano_obra"></datalist>
   <datalist id="unidades">
-    <option value="u"></option>
     <option value="m"></option>
-    <option value="boca"></option>
-    <option value="h"></option>
-    <option value="jornada"></option>
+    <option value="u"></option>
     <option value="rollo"></option>
     <option value="caja"></option>
+    <option value="par"></option>
+    <option value="kg"></option>
   </datalist>
-
-  <!-- Si el celular no deja compartir directo (pasa en algunos iPhone), se ofrece un segundo toque -->
-  <dialog id="dlg-compartir">
-    <div class="form-dialogo">
-      <h2>El PDF está listo</h2>
-      <p>Tocá el botón para elegir WhatsApp y el contacto.</p>
-      <div class="botones">
-        <button type="button" class="btn" id="btn-cerrar-compartir">Cancelar</button>
-        <button type="button" class="btn btn-principal" id="btn-compartir-ahora">Compartir PDF</button>
-      </div>
-    </div>
-  </dialog>
 
   <script src="comun.js"></script>
   <script src="presupuesto.js"></script>
