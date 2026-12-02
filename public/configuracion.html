@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajustes · Obra al día</title>
+  <link rel="stylesheet" href="estilos.css">
+  <!-- Aplica el tema elegido antes de dibujar la página (ver comun.js) -->
+  <script>if (localStorage.getItem('tema') === 'electrico') document.documentElement.classList.add('tema-electrico');</script>
+</head>
+<body>
+  <header class="barra">
+    <h1>Obra al día</h1>
+    <nav class="menu">
+      <a href="/">Agenda</a>
+      <a href="clientes.html">Clientes</a>
+      <a href="configuracion.html" aria-current="page">Ajustes</a>
+    </nav>
+    <div class="barra-derecha">
+      <button id="btn-salir" class="btn-salir" title="Cerrar sesión">Salir</button>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <form id="form-config" class="form-config">
+      <section class="caja seccion-form">
+        <h2 class="titulo-seccion">Tus datos</h2>
+        <p class="suave">Salen en el encabezado de cada presupuesto.</p>
+        <label>Nombre o nombre comercial <input id="nombre" maxlength="120" placeholder="Ej: Juan Pérez — Electricista"></label>
+        <div class="fila">
+          <label>Teléfono <input id="telefono" type="tel" maxlength="30"></label>
+          <label>Email <input id="email" type="email" maxlength="120"></label>
+        </div>
+        <div class="fila">
+          <label>Matrícula <input id="matricula" maxlength="50" placeholder="Ej: MP 12345"></label>
+          <label>CUIT <input id="cuit" maxlength="20" placeholder="20-12345678-9"></label>
+        </div>
+      </section>
+
+      <section class="caja seccion-form">
+        <h2 class="titulo-seccion">Logo</h2>
+        <div class="logo-fila">
+          <div id="logo-vista" class="logo-vista"><span class="suave">Sin logo</span></div>
+          <div class="logo-botones">
+            <label class="btn">
+              Subir logo
+              <input id="input-logo" class="oculto-visual" type="file" accept="image/png,image/jpeg">
+            </label>
+            <button type="button" id="btn-quitar-logo" class="btn btn-peligro" hidden>Quitar logo</button>
+          </div>
+        </div>
+        <p class="suave">PNG o JPG. Si tiene fondo transparente, usá PNG para que se mantenga.</p>
+      </section>
+
+      <section class="caja seccion-form">
+        <h2 class="titulo-seccion">Presupuestos</h2>
+        <p class="suave">Valores por defecto de cada presupuesto nuevo. Después se pueden cambiar en cada uno.</p>
+        <label>Validez (días) <input id="validez_dias" type="number" min="1" max="365" required class="input-corto"></label>
+        <label>Forma de pago <textarea id="forma_pago_defecto" rows="2" maxlength="500"></textarea></label>
+        <label>Notas <textarea id="notas_defecto" rows="2" maxlength="1000" placeholder="Ej: No incluye trabajos de albañilería ni pintura."></textarea></label>
+        <label class="casilla">
+          <input id="cobra_iva" type="checkbox">
+          <span>Discriminar IVA (21 %). <span class="suave">Solo si sos responsable inscripto: como monotributista, dejalo sin marcar.</span></span>
+        </label>
+      </section>
+
+      <p id="error" class="error" hidden></p>
+      <div class="botones">
+        <button type="submit" id="btn-guardar" class="btn btn-principal">Guardar</button>
+      </div>
+    </form>
+  </main>
+
+  <div id="aviso" class="aviso" hidden></div>
+
+  <script src="comun.js"></script>
+  <script src="configuracion.js"></script>
+</body>
+</html>

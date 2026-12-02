@@ -2,7 +2,7 @@
 
 Sistema de gestión para electricistas que trabajan por su cuenta: agenda de turnos, trabajos e historial por cliente, presupuestos y pagos. Se desarrolla junto a un electricista real, que es su primer usuario.
 
-**Stack:** Node.js · Express · MySQL
+**Stack:** Node.js · Express · MySQL · PDFKit (PDF de los presupuestos)
 
 Ver el [relevamiento con el usuario](docs/relevamiento.md): situación actual, necesidades y decisiones de diseño.
 
@@ -12,7 +12,7 @@ Ver el [relevamiento con el usuario](docs/relevamiento.md): situación actual, n
 - [x] Relevamiento con el usuario
 - [x] Etapa 1: agenda de turnos (login, clientes, trabajos, turnos, confirmación por WhatsApp). Las vistas de día y semana se reemplazaron por un calendario del mes, a pedido del usuario
 - [x] Etapa 2: historial de clientes y detalle de trabajos (materiales, horas, fotos)
-- [ ] Etapa 3: presupuestos en PDF
+- [x] Etapa 3: presupuestos en PDF
 - [ ] Etapa 4: pagos, señas y saldos
 
 ## Cómo correrlo
@@ -46,6 +46,15 @@ Todas las rutas, salvo `/api/salud` y las de `/api/auth`, piden haber ingresado 
 | POST | `/api/fotos?trabajo_id=&descripcion=` | Sube una foto (cuerpo: JPEG, hasta 3 MB). La app la achica antes de subirla |
 | GET | `/api/fotos/:id/imagen` | El archivo de una foto |
 | PUT / DELETE | `/api/fotos/:id` | Cambia la descripción o borra la foto |
+| GET / PUT | `/api/configuracion` | Datos del electricista y valores por defecto de los presupuestos |
+| POST / GET / DELETE | `/api/configuracion/logo` | Sube (PNG o JPEG), muestra o quita el logo |
+| GET | `/api/presupuestos?trabajo_id=` | Los presupuestos de un trabajo, con su estado y total |
+| GET | `/api/presupuestos/frecuentes` | Materiales y mano de obra ya usados, con su último precio |
+| POST | `/api/presupuestos` | Crea un borrador con los materiales del trabajo |
+| GET / PUT / DELETE | `/api/presupuestos/:id` | Lee, guarda o descarta un borrador (los enviados no se modifican) |
+| PUT | `/api/presupuestos/:id/estado` | Pasa a enviado, aceptado o rechazado ("vencido" se calcula solo) |
+| POST | `/api/presupuestos/:id/version` | Copia un presupuesto enviado como versión nueva, para hacerle cambios |
+| GET | `/api/presupuestos/:id/pdf` | El PDF (`?descargar=1` para bajarlo) |
 
 Un turno nuevo o reprogramado que se superpone con otro activo se rechaza con `409` y el detalle del turno en conflicto. Un turno tiene que terminar a las 00:00 como mucho: si un trabajo sigue al otro día, se cargan dos turnos.
 

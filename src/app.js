@@ -9,6 +9,8 @@ const trabajosRouter = require('./routes/trabajos');
 const turnosRouter = require('./routes/turnos');
 const materialesRouter = require('./routes/materiales');
 const fotosRouter = require('./routes/fotos');
+const presupuestosRouter = require('./routes/presupuestos');
+const { router: configuracionRouter } = require('./routes/configuracion');
 
 const app = express();
 app.use(express.json());
@@ -31,6 +33,8 @@ app.use('/api/trabajos', auth.requiereLogin, trabajosRouter);
 app.use('/api/turnos', auth.requiereLogin, turnosRouter);
 app.use('/api/materiales', auth.requiereLogin, materialesRouter);
 app.use('/api/fotos', auth.requiereLogin, fotosRouter);
+app.use('/api/presupuestos', auth.requiereLogin, presupuestosRouter);
+app.use('/api/configuracion', auth.requiereLogin, configuracionRouter);
 
 // Para probar rápido que el servidor y la base andan
 app.get('/api/salud', async (req, res) => {

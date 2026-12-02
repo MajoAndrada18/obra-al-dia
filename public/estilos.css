@@ -689,3 +689,103 @@ label.btn { position: relative; }
   z-index: 10;
 }
 .aviso.error-aviso { background: var(--peligro); }
+
+/* ---------- Presupuestos ---------- */
+
+/* Etiquetas de estado */
+.etiqueta.borrador { color: var(--suave); }
+.etiqueta.enviado { color: var(--principal); border-color: var(--principal); }
+.etiqueta.aceptado { color: var(--ok); border-color: var(--ok); }
+.etiqueta.rechazado { color: var(--peligro); border-color: var(--peligro); }
+.etiqueta.vencido { color: var(--pendiente-texto); border-color: var(--pendiente); }
+.etiqueta.reemplazado { color: var(--suave); text-decoration: line-through; }
+.etiqueta-grande { font-size: .9rem; padding: 3px 12px; margin: 0; white-space: nowrap; }
+
+.mensaje-estado {
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--borde);
+  color: var(--suave);
+}
+.mensaje-estado.estado-aceptado { color: var(--ok); font-weight: 600; }
+.mensaje-estado.estado-vencido { color: var(--pendiente-texto); }
+
+/* Lista de presupuestos en la página del trabajo */
+.fila-presupuesto { grid-template-columns: 1fr auto; align-items: center; }
+.fila-presupuesto .fila-dato { grid-column: 1; }
+.fila-total { grid-column: 2; grid-row: 1 / span 2; font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.fila-presupuesto.estado-reemplazado { opacity: .6; }
+
+/* Botones de acción */
+.acciones-presupuesto { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Lo que solo tiene sentido al editar (botones de agregar, ayudas) se oculta en modo lectura */
+body.modo-lectura .editable-solo { display: none; }
+
+/* Renglones editables: en el celular, cada renglón es una tarjetita */
+.items { padding: 4px 14px; }
+.items > .suave { margin: 10px 0; }
+.item {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--borde);
+}
+.item:last-child { border-bottom: 0; }
+.item-descripcion { font-weight: 600; }
+.item-numeros { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; }
+.item-numeros label { font-size: .8rem; }
+.item-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.item-subtotal { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* En la compu, cada renglón en una sola línea */
+@media (min-width: 760px) {
+  .item { grid-template-columns: 1fr 330px 150px; align-items: end; }
+  .item-pie { flex-direction: column; align-items: flex-end; gap: 4px; }
+}
+
+/* Totales */
+.totales { display: grid; gap: 6px; }
+.total-fila { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.total-final {
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--principal);
+  color: var(--sobre-principal);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+.totales .falta { margin: 4px 0 0; }
+
+/* ---------- Ajustes ---------- */
+
+.form-config { display: grid; gap: 14px; }
+.seccion-form { display: grid; gap: 12px; }
+.seccion-form > .suave { margin: -6px 0 0; }
+.input-corto { max-width: 120px; }
+.sin-relleno { padding: 0; }
+
+.casilla {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: var(--texto);
+  font-size: .95rem;
+  cursor: pointer;
+}
+.casilla input { width: auto; margin-top: 3px; }
+
+.logo-fila { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.logo-vista {
+  width: 160px;
+  height: 90px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--borde);
+  border-radius: 8px;
+  background: #fff; /* fondo blanco como en el PDF, también en el tema eléctrico */
+  overflow: hidden;
+}
+.logo-vista img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.logo-botones { display: flex; gap: 8px; flex-wrap: wrap; }

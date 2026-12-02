@@ -27,13 +27,14 @@ async function cargarTrabajo() {
   document.title = `${t.titulo} · Obra al día`;
   $('#volver').href = `cliente.html?id=${t.cliente_id}`;
   $('#volver').textContent = `‹ ${t.cliente_nombre}`;
-  for (const id of ['#resumen', '#seccion-turnos', '#seccion-materiales', '#seccion-fotos']) $(id).hidden = false;
+  for (const id of ['#resumen', '#seccion-presupuestos', '#seccion-turnos', '#seccion-materiales', '#seccion-fotos']) $(id).hidden = false;
 
   dibujarFicha();
   dibujarResumen();
   dibujarTurnos();
   dibujarMateriales();
   dibujarFotos();
+  cargarPresupuestos();
 }
 
 async function cargarFrecuentes() {
@@ -103,6 +104,38 @@ function dibujarResumen() {
       <span class="dato-nombre">foto${t.fotos.length === 1 ? '' : 's'}</span>
     </div>`;
 }
+
+// ---------- Presupuestos ----------
+
+async function cargarPresupuestos() {
+  try {
+    const presupuestos = await api(`/presupuestos?trabajo_id=${trabajoId}`);
+    $('#lista-presupuestos').innerHTML = presupuestos.length
+      ? presupuestos.map((p) => `
+        <a class="fila-cliente fila-presupuesto estado-${p.estado_actual}" href="presupuesto.html?id=${p.id}">
+          <span class="fila-nombre">${numeroPresupuesto(p)}
+            <span class="etiqueta ${p.estado_actual}">${ESTADOS_PRESUPUESTO[p.estado_actual]}</span>
+          </span>
+          <span class="fila-dato">${fechaCorta(p.fecha)} · ${p.cantidad_items} renglón${p.cantidad_items === 1 ? '' : 'es'}</span>
+          <span class="fila-total">${formatoPlata(p.totales.total)}</span>
+        </a>`).join('')
+      : '<p class="vacio">Todavía no hay presupuestos. Al crear uno se copian los materiales del trabajo.</p>';
+  } catch (error) {
+    $('#lista-presupuestos').innerHTML = `<p class="error">${esc(error.message)}</p>`;
+  }
+}
+
+$('#btn-nuevo-presupuesto').addEventListener('click', async (evento) => {
+  const boton = evento.currentTarget;
+  boton.disabled = true;
+  try {
+    const p = await api('/presupuestos', { method: 'POST', body: { trabajo_id: trabajoId } });
+    location.href = `presupuesto.html?id=${p.id}`;
+  } catch (error) {
+    avisar(error.message, true);
+    boton.disabled = false;
+  }
+});
 
 // ---------- Turnos ----------
 
@@ -257,32 +290,6 @@ function dibujarFotos() {
     : '<p class="vacio">Todavía no hay fotos. Tocá <strong>+ Foto</strong> para sacar una o elegirla de la galería.</p>';
 }
 
-// Achica la foto en el navegador antes de subirla: lado mayor de 1600 px, JPEG al 80 %.
-// Una foto de celular de 4 MB queda en unos 300 KB, que sube rápido con datos móviles.
-async function achicarFoto(archivo) {
-  const LADO_MAXIMO = 1600;
-  let imagen;
-  try {
-    // "from-image" respeta la orientación con la que se sacó la foto (vertical u horizontal)
-    imagen = await createImageBitmap(archivo, { imageOrientation: 'from-image' });
-  } catch {
-    throw new Error(`No se pudo leer "${archivo.name}". ¿Es una foto?`);
-  }
-  const escala = Math.min(1, LADO_MAXIMO / Math.max(imagen.width, imagen.height));
-  const lienzo = document.createElement('canvas');
-  lienzo.width = Math.round(imagen.width * escala);
-  lienzo.height = Math.round(imagen.height * escala);
-  lienzo.getContext('2d').drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
-  imagen.close();
-  return new Promise((resolver, rechazar) => {
-    lienzo.toBlob(
-      (blob) => (blob ? resolver(blob) : rechazar(new Error('No se pudo procesar la foto'))),
-      'image/jpeg',
-      0.8
-    );
-  });
-}
-
 async function subirFoto(blob) {
   const respuesta = await fetch(`/api/fotos?trabajo_id=${trabajoId}`, {
     method: 'POST',
@@ -310,7 +317,8 @@ $('#input-fotos').addEventListener('change', async (evento) => {
   for (const [i, archivo] of archivos.entries()) {
     estadoSubida.textContent = `Subiendo foto ${i + 1} de ${archivos.length}…`;
     try {
-      await subirFoto(await achicarFoto(archivo));
+      // Lado mayor de 1600 px, JPEG al 80 %: una foto de 4 MB queda en unos 300 KB
+      await subirFoto(await achicarImagen(archivo));
       subidas += 1;
     } catch (error) {
       errores.push(error.message);

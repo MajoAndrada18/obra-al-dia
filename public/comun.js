@@ -123,6 +123,45 @@ function avisar(texto, esError = false) {
   temporizadorAviso = setTimeout(() => { aviso.hidden = true; }, esError ? 6000 : 3000);
 }
 
+const ESTADOS_PRESUPUESTO = {
+  borrador: 'Borrador',
+  enviado: 'Enviado',
+  aceptado: 'Aceptado',
+  rechazado: 'Rechazado',
+  reemplazado: 'Reemplazado',
+  vencido: 'Vencido',
+};
+
+// "N° 015" o "N° 015 · versión 2"
+function numeroPresupuesto(p) {
+  return `N° ${String(p.numero).padStart(3, '0')}${p.version > 1 ? ` · versión ${p.version}` : ''}`;
+}
+
+// Achica una imagen en el navegador antes de subirla (para fotos y logo).
+// Devuelve un Blob JPEG, o PNG si se pide (para no perder la transparencia de un logo).
+async function achicarImagen(archivo, { ladoMaximo = 1600, tipo = 'image/jpeg', calidad = 0.8 } = {}) {
+  let imagen;
+  try {
+    // "from-image" respeta la orientación con la que se sacó la foto (vertical u horizontal)
+    imagen = await createImageBitmap(archivo, { imageOrientation: 'from-image' });
+  } catch {
+    throw new Error(`No se pudo leer "${archivo.name}". ¿Es una imagen?`);
+  }
+  const escala = Math.min(1, ladoMaximo / Math.max(imagen.width, imagen.height));
+  const lienzo = document.createElement('canvas');
+  lienzo.width = Math.round(imagen.width * escala);
+  lienzo.height = Math.round(imagen.height * escala);
+  lienzo.getContext('2d').drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+  imagen.close();
+  return new Promise((resolver, rechazar) => {
+    lienzo.toBlob(
+      (blob) => (blob ? resolver(blob) : rechazar(new Error('No se pudo procesar la imagen'))),
+      tipo,
+      calidad
+    );
+  });
+}
+
 const ESTADOS_TRABAJO = {
   pendiente: 'Pendiente',
   en_curso: 'En curso',

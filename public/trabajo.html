@@ -14,6 +14,7 @@
     <nav class="menu">
       <a href="/">Agenda</a>
       <a href="clientes.html" aria-current="page">Clientes</a>
+      <a href="configuracion.html">Ajustes</a>
     </nav>
     <div class="barra-derecha">
       <button id="btn-salir" class="btn-salir" title="Cerrar sesión">Salir</button>
@@ -30,6 +31,15 @@
 
     <!-- Totales -->
     <section id="resumen" class="resumen" hidden></section>
+
+    <!-- Presupuestos -->
+    <section id="seccion-presupuestos" hidden>
+      <div class="lista-cabecera">
+        <h2 class="titulo-seccion">Presupuestos</h2>
+        <button id="btn-nuevo-presupuesto" class="btn btn-principal">+ Nuevo presupuesto</button>
+      </div>
+      <div id="lista-presupuestos"></div>
+    </section>
 
     <!-- Turnos -->
     <section id="seccion-turnos" hidden>
