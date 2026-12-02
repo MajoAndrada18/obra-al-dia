@@ -2,18 +2,32 @@ require('dotenv').config({ quiet: true });
 const path = require('path');
 const express = require('express');
 const pool = require('./db');
+const auth = require('./auth');
+const authRouter = require('./routes/auth');
 const clientesRouter = require('./routes/clientes');
 const trabajosRouter = require('./routes/trabajos');
 const turnosRouter = require('./routes/turnos');
 
 const app = express();
 app.use(express.json());
+
+// La agenda solo se muestra con sesión; si no, se manda al login.
+// Y si ya ingresó, el login lo lleva directo a la agenda.
+app.get(['/', '/index.html'], async (req, res, next) => {
+  if (await auth.buscarSesion(auth.leerToken(req))) return next();
+  res.redirect('/login.html');
+});
+app.get('/login.html', async (req, res, next) => {
+  if (await auth.buscarSesion(auth.leerToken(req))) return res.redirect('/');
+  next();
+});
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-// Rutas de la API
-app.use('/api/clientes', clientesRouter);
-app.use('/api/trabajos', trabajosRouter);
-app.use('/api/turnos', turnosRouter);
+// Rutas de la API. Ingresar y salir son libres; el resto pide sesión.
+app.use('/api/auth', authRouter);
+app.use('/api/clientes', auth.requiereLogin, clientesRouter);
+app.use('/api/trabajos', auth.requiereLogin, trabajosRouter);
+app.use('/api/turnos', auth.requiereLogin, turnosRouter);
 
 // Para probar rápido que el servidor y la base andan
 app.get('/api/salud', async (req, res) => {

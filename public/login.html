@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar · Obra al día</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body class="pagina-login">
+  <main class="login">
+    <h1>Obra al día</h1>
+    <p class="login-sub">Tu agenda de trabajos</p>
+
+    <form id="form-login">
+      <label>Usuario
+        <input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" required maxlength="50">
+      </label>
+      <label>Contraseña
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
+      </label>
+      <p id="error" class="error" hidden></p>
+      <button id="btn-ingresar" class="btn btn-principal">Ingresar</button>
+    </form>
+  </main>
+
+  <script>
+    const form = document.querySelector('#form-login');
+    const error = document.querySelector('#error');
+    const boton = document.querySelector('#btn-ingresar');
+
+    form.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      error.hidden = true;
+      boton.disabled = true;
+      try {
+        const respuesta = await fetch('/api/auth/ingresar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usuario: form.usuario.value, password: form.password.value }),
+        });
+        if (respuesta.ok) return location.replace('/');
+        const datos = await respuesta.json().catch(() => ({}));
+        error.textContent = datos.error || 'No se pudo ingresar';
+        error.hidden = false;
+        form.password.value = '';
+        form.password.focus();
+      } catch {
+        error.textContent = 'No hay conexión con el servidor';
+        error.hidden = false;
+      } finally {
+        boton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

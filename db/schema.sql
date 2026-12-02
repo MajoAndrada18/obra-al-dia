@@ -17,6 +17,17 @@ CREATE TABLE usuarios (
   creado_en      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Sesiones abiertas (una por cada dispositivo donde ingresó).
+-- Se guarda el hash del token, no el token: si alguien lee la base, no puede usarlo.
+CREATE TABLE sesiones (
+  token_hash  CHAR(64) PRIMARY KEY,
+  usuario_id  INT      NOT NULL,
+  expira_en   DATETIME NOT NULL,
+  creado_en   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+  INDEX idx_sesiones_expira (expira_en)
+);
+
 -- Sus clientes
 CREATE TABLE clientes (
   id         INT AUTO_INCREMENT PRIMARY KEY,

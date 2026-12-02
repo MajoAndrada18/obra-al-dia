@@ -78,10 +78,20 @@ async function api(ruta, { method = 'GET', body } = {}) {
     headers: body ? { 'Content-Type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined,
   });
+  // Sesión vencida o cerrada en otro lado: volver al login
+  if (respuesta.status === 401) {
+    location.replace('/login.html');
+    throw new Error('Tenés que ingresar de nuevo');
+  }
   const datos = await respuesta.json().catch(() => ({}));
   if (!respuesta.ok) throw new Error(datos.error || `Error ${respuesta.status}`);
   return datos;
 }
+
+$('#btn-salir').addEventListener('click', async () => {
+  await fetch('/api/auth/salir', { method: 'POST' }).catch(() => {});
+  location.replace('/login.html');
+});
 
 let temporizadorAviso;
 function avisar(texto, esError = false) {

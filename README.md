@@ -10,7 +10,7 @@ Ver el [relevamiento con el usuario](docs/relevamiento.md): situación actual, n
 
 - [x] Estructura inicial del proyecto (servidor Express y conexión a MySQL)
 - [x] Relevamiento con el usuario
-- [ ] Etapa 1: agenda de turnos (clientes, trabajos, turnos, confirmación por WhatsApp)
+- [x] Etapa 1: agenda de turnos (login, clientes, trabajos, turnos, confirmación por WhatsApp). Las vistas de día y semana se reemplazaron por un calendario del mes, a pedido del usuario
 - [ ] Etapa 2: historial de clientes y detalle de trabajos (materiales, horas, fotos)
 - [ ] Etapa 3: presupuestos en PDF
 - [ ] Etapa 4: pagos, señas y saldos
@@ -20,13 +20,19 @@ Ver el [relevamiento con el usuario](docs/relevamiento.md): situación actual, n
 1. Instalar dependencias: `npm install`
 2. En MySQL Workbench, ejecutar `db/schema.sql` y después `db/datos-prueba.sql`
 3. Copiar `.env.example` como `.env` y poner tu contraseña de MySQL
-4. `npm run dev` y abrir http://localhost:3000 (la agenda). Los datos de prueba tienen turnos el 2, 3 y 4 de diciembre de 2026
+4. Crear el usuario para ingresar: `npm run crear-usuario` (pide usuario, nombre y contraseña). Con un usuario que ya existe, le cambia la contraseña
+5. `npm run dev` y abrir http://localhost:3000. Los datos de prueba tienen turnos el 2, 3 y 4 de diciembre de 2026
 
 ## API
+
+Todas las rutas, salvo `/api/salud` y las de `/api/auth`, piden haber ingresado y si no responden `401`. Después de 5 contraseñas incorrectas seguidas, el ingreso se bloquea 15 minutos.
 
 | Método | Ruta | Qué hace |
 |---|---|---|
 | GET | `/api/salud` | Verifica que el servidor y la base estén conectados |
+| POST | `/api/auth/ingresar` | Ingresa con `{ usuario, password }` y deja la sesión en una cookie (30 días) |
+| POST | `/api/auth/salir` | Cierra la sesión |
+| GET | `/api/auth/yo` | El usuario que ingresó |
 | GET | `/api/clientes?buscar=` | Lista clientes, con búsqueda por nombre o teléfono |
 | GET | `/api/clientes/:id` | Un cliente con su historial de trabajos |
 | POST / PUT | `/api/clientes` · `/api/clientes/:id` | Crea o modifica un cliente |
