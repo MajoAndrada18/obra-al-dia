@@ -10,10 +10,58 @@
   --principal-oscuro: #174a96;
   --principal-claro: #e8effa;
   --ok: #1d7f43;
-  --whatsapp: #1a8f4e;
+  --whatsapp: #15803d;
   --peligro: #b42318;
   --radio: 10px;
+
+  /* Colores derivados: el tema eléctrico los redefine */
+  --barra: var(--principal);            /* barra de arriba y cabecera del calendario */
+  --sobre-barra: #fff;                  /* texto sobre la barra */
+  --titulo-barra: #fff;                 /* nombre de la app y mes del calendario */
+  --sobre-principal: #fff;              /* texto sobre botones del color principal */
+  --boton-barra: #fff;                  /* botón "+ Turno" de la barra */
+  --sobre-boton-barra: var(--principal);
+  --resumen-fondo: var(--principal-oscuro);
+  --campo: #fff;                        /* fondo de inputs y selects */
+  --otro-mes: #a3acb8;                  /* días de otro mes en el calendario */
+  --pendiente: #c58a00;
+  --pendiente-texto: #8a6100;
+  --aviso-fondo: var(--texto);
+  --aviso-texto: #fff;
 }
+
+/* ---------- Tema eléctrico: azul casi negro con detalles en ámbar ---------- */
+.tema-electrico {
+  color-scheme: dark; /* calendarios, relojes y barras de desplazamiento del navegador en oscuro */
+  --fondo: #0b1120;
+  --tarjeta: #141d2f;
+  --texto: #e8edf5;
+  --suave: #95a3b8;
+  --borde: #27344d;
+  --principal: #ffc21a;
+  --principal-oscuro: #e0a800;
+  --principal-claro: rgba(255, 194, 26, .16);
+  --ok: #3ccf85;
+  --whatsapp: #15803d;
+  --peligro: #ff7a6b;
+
+  --barra: #060b16;
+  --sobre-barra: #e8edf5;
+  --titulo-barra: #ffc21a;
+  --sobre-principal: #0b1120;
+  --boton-barra: #ffc21a;
+  --sobre-boton-barra: #0b1120;
+  --resumen-fondo: #1b2740;
+  --campo: #0f1828;
+  --otro-mes: #4b5a73;
+  --pendiente: #ffb020;
+  --pendiente-texto: #ffcf66;
+  --aviso-fondo: #e8edf5;
+  --aviso-texto: #0b1120;
+}
+/* La barra y el calendario con una línea ámbar, como cinta de electricista */
+.tema-electrico .barra { border-bottom: 3px solid var(--principal); }
+.tema-electrico .cal-cabecera { border-bottom: 2px solid var(--principal); }
 
 * { box-sizing: border-box; }
 
@@ -37,10 +85,10 @@ button, input, select, textarea { font: inherit; }
   align-items: center;
   justify-content: space-between;
   padding: 10px 16px;
-  background: var(--principal);
-  color: #fff;
+  background: var(--barra);
+  color: var(--sobre-barra);
 }
-.barra h1 { margin: 0; font-size: 1.2rem; }
+.barra h1 { margin: 0; font-size: 1.2rem; color: var(--titulo-barra); }
 
 .contenido {
   max-width: 720px;
@@ -66,9 +114,9 @@ button, input, select, textarea { font: inherit; }
   min-height: 40px; /* fácil de tocar con el dedo */
 }
 .btn:hover { border-color: var(--suave); }
-.btn-principal { background: var(--principal); border-color: var(--principal); color: #fff; }
+.btn-principal { background: var(--principal); border-color: var(--principal); color: var(--sobre-principal); }
 .btn-principal:hover { background: var(--principal-oscuro); }
-.barra .btn-principal { background: #fff; color: var(--principal); border-color: #fff; font-weight: 600; }
+.barra .btn-principal { background: var(--boton-barra); color: var(--sobre-boton-barra); border-color: var(--boton-barra); font-weight: 600; }
 .btn-whatsapp { background: var(--whatsapp); border-color: var(--whatsapp); color: #fff; }
 .btn-peligro { color: var(--peligro); }
 .btn-ok { color: var(--ok); }
@@ -98,12 +146,13 @@ button, input, select, textarea { font: inherit; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--principal);
-  color: #fff;
+  background: var(--barra);
+  color: var(--sobre-barra);
   padding: 6px;
 }
 .cal-cabecera h2 {
   margin: 0;
+  color: var(--titulo-barra);
   font-size: 1.3rem;
   font-weight: 500;
   text-transform: uppercase;
@@ -112,7 +161,7 @@ button, input, select, textarea { font: inherit; }
 .cal-flecha {
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--sobre-barra);
   font-size: 2rem;
   line-height: 1;
   width: 48px;
@@ -157,9 +206,9 @@ button, input, select, textarea { font: inherit; }
   font-variant-numeric: tabular-nums;
 }
 .cal-dia:hover .cal-numero { background: var(--principal-claro); }
-.cal-dia.otro-mes { color: #a3acb8; }
+.cal-dia.otro-mes { color: var(--otro-mes); }
 .cal-dia.hoy .cal-numero { box-shadow: inset 0 0 0 2px var(--principal); font-weight: 700; }
-.cal-dia.elegido .cal-numero { background: var(--principal); color: #fff; font-weight: 700; }
+.cal-dia.elegido .cal-numero { background: var(--principal); color: var(--sobre-principal); font-weight: 700; }
 
 .cal-puntos { display: flex; gap: 2px; min-height: 7px; align-items: center; }
 .punto { width: 6px; height: 6px; border-radius: 50%; background: var(--principal); }
@@ -168,7 +217,7 @@ button, input, select, textarea { font: inherit; }
 
 /* Resumen del día elegido, debajo de su semana */
 .cal-resumen {
-  background: var(--principal-oscuro);
+  background: var(--resumen-fondo);
   color: #fff;
   border-left: 6px solid var(--ok);
   padding: 8px 14px;
@@ -320,13 +369,15 @@ button, input, select, textarea { font: inherit; }
 /* ---------- Formulario ---------- */
 
 dialog {
+  background: var(--tarjeta);
+  color: var(--texto);
   border: 0;
   border-radius: var(--radio);
   padding: 0;
   width: min(480px, 100vw - 24px);
   max-height: calc(100vh - 24px);
 }
-dialog::backdrop { background: rgba(0, 0, 0, .4); }
+dialog::backdrop { background: rgba(0, 0, 0, .55); }
 
 #form-turno { padding: 18px; display: grid; gap: 12px; }
 #form-turno h2 { margin: 0; font-size: 1.15rem; }
@@ -337,7 +388,7 @@ input, select, textarea {
   padding: 9px 10px;
   border: 1px solid var(--borde);
   border-radius: 8px;
-  background: #fff;
+  background: var(--campo);
   color: var(--texto);
 }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--principal); outline-offset: 1px; }
@@ -365,13 +416,16 @@ legend { font-size: .85rem; color: var(--suave); padding: 0 4px; }
 .btn-salir {
   border: 1px solid rgba(255, 255, 255, .5);
   background: none;
-  color: #fff;
+  color: var(--sobre-barra);
   border-radius: var(--radio);
   padding: 6px 10px;
   min-height: 40px;
   cursor: pointer;
 }
 .btn-salir:hover { background: rgba(255, 255, 255, .15); }
+
+/* Botón para cambiar de tema (lo agrega comun.js) */
+.btn-tema { font-size: 1.1rem; width: 40px; padding: 0; }
 
 /* ---------- Pantalla de ingreso ---------- */
 
@@ -399,7 +453,7 @@ legend { font-size: .85rem; color: var(--suave); padding: 0 4px; }
 .barra { flex-wrap: wrap; gap: 8px 14px; }
 .menu { display: flex; gap: 4px; }
 .menu a {
-  color: #fff;
+  color: var(--sobre-barra);
   text-decoration: none;
   padding: 8px 12px;
   border-radius: var(--radio);
@@ -481,7 +535,7 @@ legend { font-size: .85rem; color: var(--suave); padding: 0 4px; }
 }
 .trabajo.estado-terminado { border-left-color: var(--ok); }
 .trabajo.estado-cancelado { border-left-color: var(--borde); opacity: .7; }
-.trabajo.estado-pendiente { border-left-color: #c58a00; }
+.trabajo.estado-pendiente { border-left-color: var(--pendiente); }
 .trabajo summary {
   list-style: none;
   cursor: pointer;
@@ -515,7 +569,7 @@ legend { font-size: .85rem; color: var(--suave); padding: 0 4px; }
 
 .etiqueta.en_curso { color: var(--principal); border-color: var(--principal); }
 .etiqueta.terminado { color: var(--ok); border-color: var(--ok); }
-.etiqueta.pendiente { color: #8a6100; border-color: #c58a00; }
+.etiqueta.pendiente { color: var(--pendiente-texto); border-color: var(--pendiente); }
 
 /* Formularios en ventanas (cliente y trabajo) */
 .form-dialogo { padding: 18px; display: grid; gap: 12px; }
@@ -548,7 +602,7 @@ legend { font-size: .85rem; color: var(--suave); padding: 0 4px; }
 }
 .dato-valor { font-size: 1.2rem; font-weight: 700; color: var(--principal); font-variant-numeric: tabular-nums; }
 .dato-nombre { font-size: .82rem; color: var(--suave); }
-.falta { color: #8a6100; font-weight: 600; }
+.falta { color: var(--pendiente-texto); font-weight: 600; }
 
 /* Materiales */
 .form-material { display: grid; gap: 10px; margin-bottom: 10px; border-color: var(--principal); }
@@ -627,8 +681,8 @@ label.btn { position: relative; }
   left: 50%;
   bottom: 20px;
   transform: translateX(-50%);
-  background: var(--texto);
-  color: #fff;
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
   padding: 10px 16px;
   border-radius: var(--radio);
   max-width: calc(100vw - 32px);

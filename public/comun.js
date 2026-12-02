@@ -156,6 +156,35 @@ function linkMapa(direccion) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`;
 }
 
+// ---------- Tema (normal o eléctrico) ----------
+// El tema se guarda en este navegador. Cada página lo aplica en el <head>,
+// antes de dibujarse, para que no se vea un instante con el tema equivocado.
+
+function cambiarTema() {
+  const electrico = document.documentElement.classList.toggle('tema-electrico');
+  localStorage.setItem('tema', electrico ? 'electrico' : 'normal');
+  actualizarBotonTema();
+}
+
+function actualizarBotonTema() {
+  const boton = $('#btn-tema');
+  if (!boton) return;
+  const electrico = document.documentElement.classList.contains('tema-electrico');
+  boton.textContent = electrico ? '☀' : '⚡';
+  boton.title = electrico ? 'Volver al tema normal' : 'Cambiar al tema eléctrico';
+  boton.setAttribute('aria-label', boton.title);
+}
+
+// El botón va en la barra, al lado de "Salir"
+if ($('#btn-salir')) {
+  const boton = document.createElement('button');
+  boton.id = 'btn-tema';
+  boton.className = 'btn-salir btn-tema';
+  boton.addEventListener('click', cambiarTema);
+  $('#btn-salir').before(boton);
+  actualizarBotonTema();
+}
+
 // ---------- Barra superior ----------
 
 $('#btn-salir')?.addEventListener('click', async () => {
